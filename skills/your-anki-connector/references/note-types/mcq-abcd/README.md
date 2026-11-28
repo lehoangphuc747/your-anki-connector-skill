@@ -25,6 +25,21 @@ question and four options; the back marks the right one and shows the explanatio
 Also tag `tag_1::tag_2::tag_3::tag_4`. Quality: exactly one correct option; distractors plausible (same form and
 length), not obviously wrong; spread `correct` across A–D; take questions only from the user's source.
 
+## Example outside TOPIK (history)
+
+`topik` = subject, `test` = book/lesson, `format_type` = part, `question_type` = kind of question.
+
+| Field | Content |
+|---|---|
+| `topik` / `test` / `format_type` / `question_type` | `Lịch sử Việt Nam` / `Lớp 12 – Bài 1` / `Kháng chiến chống Pháp` / `Mốc thời gian` |
+| `question` | `Chiến dịch Điện Biên Phủ kết thúc thắng lợi vào ngày nào?` |
+| `answer_a`…`answer_d` | `19/12/1946` / `7/5/1954` / `21/7/1954` / `30/4/1975` |
+| `correct` | `B` |
+| `explain` | `🔸 7/5/1954: chiếm hầm Đờ Cát-tơ-ri, kết thúc chiến dịch sau 56 ngày đêm.` + `💡 Bẫy:` what each wrong date is |
+
+Distractors are real dates of the same period that learners confuse, never invented ones, and `explain` says what
+each one is — one card then teaches four events.
+
 ## Create it in another collection
 
 `modelNames` first; reuse an existing one. Otherwise (writes, ask the user):

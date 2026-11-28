@@ -281,10 +281,19 @@ Community consensus from r/Anki, r/medicalschoolanki and the Anki forums (2026-1
     answer; for spelling, words, short formulas). Fields: `Text` (the cloze), `Back` (explanation), `Đề` (instruction
     shown on top, optional), `Audio`, `Link` (source URL), `BigPicture`. Files and how to create them in another
     collection: `references/note-types/cloze/README.md`.
-    **BigPicture** = 1–3 sentences placing this fact in the whole topic (which system, mechanism or chapter it belongs
-    to and why it matters), shown on the back, so the user learns a connected map, not isolated fragments. Cards cut
-    from one passage may share it. e.g. *Phản vệ là sốc phân bố qua IgE; adrenaline là thuốc đầu tay vì đảo ngược giãn
-    mạch và co thắt phế quản; corticoid và kháng histamin chỉ hỗ trợ.*
+    **BigPicture** = the map of the whole topic this card is cut from (the procedure's steps, the chapter's
+    outline, the classification, the timeline), with an arrow `← this card` at this card's place. It is not an
+    explanation of the fact (mechanism, reasons, doses go to `Back`). All cards cut from one topic share the same
+    map and only move the arrow, so every review shows how the pieces fit together. Shown on the back. e.g.
+
+        Xử trí sốc phản vệ:
+        1. Ngừng tác nhân, gọi hỗ trợ
+        2. ➜ Adrenaline tiêm bắp ngay  ← thẻ này
+        3. Tư thế nằm, kê cao chân; oxy
+        4. Dịch truyền nếu tụt huyết áp
+        5. Nhắc lại adrenaline nếu chưa đáp ứng
+        6. Thuốc hỗ trợ: kháng histamin, corticoid
+        7. Theo dõi phản ứng pha 2
 
 11. **Multiple choice A/B/C/D:** use `(TheFreeKorean) TEMPLATE TOPIK TEST 💯` (any subject, not only TOPIK);
     fields, quality rules and how to create it: `references/note-types/mcq-abcd/README.md`.

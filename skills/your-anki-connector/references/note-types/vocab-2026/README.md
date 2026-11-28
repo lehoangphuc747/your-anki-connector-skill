@@ -15,8 +15,8 @@ fields in order), `style.css`, `<card>.front.html` / `<card>.back.html`.
 | `transliteration` | IPA / romanisation (optional) | |
 | `explain` | short usage note or nuance (optional) | |
 | `image` | `<img src="file.webp">` stored with `storeMediaFile` (optional) | |
-| `example` | one natural sentence using `word` | `이것은 기본이에요.` |
-| `example_translated` | translation of `example` | `Đây là cái cơ bản.` |
+| `example` | one natural sentence using `word`, the word in **bold** `<b>…</b>` | `이것은 <b>기본</b>이에요.` |
+| `example_translated` | translation of `example`, the matching words in **bold** | `Đây là cái <b>cơ bản</b>.` |
 | `collocation`, `synonym`, `antonym` | optional, comma-separated | |
 | `audio_word`, `audio_meaning`, `audio_example` | `[sound:file.mp3]` (optional) | |
 | `tag_1`…`tag_4` | hierarchy shown on the card: source, book, lesson, topic | `THTH`, `Quyển_01`, `Bài_01`, `1_Quốc_gia` |
