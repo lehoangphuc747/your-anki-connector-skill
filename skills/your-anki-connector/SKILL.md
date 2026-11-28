@@ -333,8 +333,10 @@ Before adding, follow *Review before adding*: the user sees and edits every note
 
 ## Designing card templates
 
-When the user asks to design or restyle cards and names no style, default to the Apple-like style in
-`references/design-apple/` (read `USAGE.md`, then `DESIGN.md`; Apache-2.0, see `NOTICE.md`). Adapt it to Anki:
+**Ask the user which style first.** Offer 3–5 styles that fit what they study from
+`references/card-styles/README.md` (51 styles from UI/UX Pro Max, MIT, with a flashcard shortlist), plus light/dark
+and phone font size. No preference → the Apple-like style in `references/design-apple/` (read `USAGE.md`, then
+`DESIGN.md`; Apache-2.0, see `NOTICE.md`). Then adapt the chosen style to Anki:
 
 - Read first: `ankivnNotetypeInfo(notetype)` → fields, front/back templates, CSS. Keep every `{{Field}}`,
   `{{FrontSide}}`, `{{cloze:…}}`, `{{type:…}}` and the template's own `<script>` working.
