@@ -192,6 +192,16 @@ Community consensus from r/Anki, r/medicalschoolanki and the Anki forums (2026-1
    high-yield and missed-question facts; order clozes in clinical sequence (c1 first step → cn definitive test or
    treatment); keep side details in **Extra**, unclozed; never invent doses or thresholds.
 
+9. **Question + cloze answer** (second style, often better than a cloze sentence): a plain question on top, the
+   answer below with only its key part clozed. The answer must come in **3–5 seconds**; if it takes longer, the card
+   asks too much → split it.
+
+       Thuốc đầu tay trong sốc phản vệ là gì?
+       {{c1::Adrenaline (epinephrine)}} tiêm bắp
+
+       What does the suffix "-itis" mean?
+       {{c1::inflammation}}
+
 Good: `First-line treatment of anaphylaxis is {{c1::adrenaline (epinephrine)}}, given {{c2::IM, outer thigh}},
 adult dose {{c3::0.5 mg::dose}}.` Extra: repeat after 5–15 min if no response.
 
