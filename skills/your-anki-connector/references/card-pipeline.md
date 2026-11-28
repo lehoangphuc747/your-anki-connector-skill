@@ -21,7 +21,8 @@ scope. Language learners: target level (TOPIK 3, IELTS 6.5, JLPT N3), exam skill
 
 ## Step 1 — extract: `inventory.md`
 
-- **Every fact**, one line each, with a **verbatim quote** and its **source** (file + page/slide/timestamp).
+- **Every fact**, one line each, with a **verbatim quote**, its **source** (file + page/slide/timestamp) and the
+  **passage** it sits in (the paragraph/section, kept once per passage and referenced by the facts in it).
   No markup, no card wording yet.
 - **Emphasis signals**, recorded next to the fact, not acted on: stated objectives, "you need to know",
   "this is on the exam", "high yield", "often asked", "make sure you", repeated twice, quizzed in class, a long
@@ -74,8 +75,9 @@ Adrenaline | first-line drug in | anaphylaxis | Slide 4 | core (objective 2)
 ## Step 3 — cards
 
 **Write each sentence fresh** from the plan row: the fewest words that are fully precise, full names, no wording
-copied from the slide. The verbatim quote goes to `Back`/`Extra` as evidence; the face belongs to the writer.
-Then apply SKILL.md's card rules (cloze rules 1–11, note types, BigPicture). Extra rules from this method:
+copied from the slide. The verbatim source passage goes to `BigPicture` as context and evidence; the face belongs to the writer.
+Put the inventory's source passage (the whole paragraph/section, not only the one-line quote) into
+`BigPicture`, bolding the part the card tests.  (cloze rules 1–11, note types, BigPicture). Extra rules from this method:
 
 - **Cloze the subject too** (about 9 cards in 10), so the card is asked both ways. Leaving it visible needs a
   reason: name two other terms that would answer the reverse question; if you cannot, cloze it.

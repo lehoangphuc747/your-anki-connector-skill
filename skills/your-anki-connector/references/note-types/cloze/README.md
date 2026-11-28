@@ -15,7 +15,7 @@ Both by Admin Phúc, cloze kind, same fields and CSS (`style.css`), one template
 | `Đề` | instruction above the card (optional), e.g. `Điền ngữ pháp thích hợp` |
 | `Audio` | `[sound:…]` (optional, never invented) |
 | `Link` | source URL; the back makes it clickable |
-| `BigPicture` | the topic's map (steps, outline, timeline) with `← this card` at this card; shared by every card of the topic (SKILL.md rule 10) |
+| `BigPicture` | the original paragraph/section the card was cut from, verbatim, with this card's part in `<b>` (SKILL.md rule 10) |
 
 ## Create it in another collection
 

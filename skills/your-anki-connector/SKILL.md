@@ -281,19 +281,17 @@ Community consensus from r/Anki, r/medicalschoolanki and the Anki forums (2026-1
     answer; for spelling, words, short formulas). Fields: `Text` (the cloze), `Back` (explanation), `Đề` (instruction
     shown on top, optional), `Audio`, `Link` (source URL), `BigPicture`. Files and how to create them in another
     collection: `references/note-types/cloze/README.md`.
-    **BigPicture** = the map of the whole topic this card is cut from (the procedure's steps, the chapter's
-    outline, the classification, the timeline), with an arrow `← this card` at this card's place. It is not an
-    explanation of the fact (mechanism, reasons, doses go to `Back`). All cards cut from one topic share the same
-    map and only move the arrow, so every review shows how the pieces fit together. Shown on the back. e.g.
+    **BigPicture** = the **original content the card was cut from**: the whole paragraph or section of the source,
+    verbatim (or lightly trimmed), with the part this card tests in **bold** `<b>…</b>`. The card asks the smallest
+    piece; the back shows where it came from, so the piece is never learned out of context. All cards cut from
+    the same passage share it, each bolding its own part. Explanations and doses still go to `Back`; the source
+    name/page goes to `Link`. Keep it readable on a phone: one paragraph or a short section, not a whole chapter.
+    e.g. card `{{c1::Adrenaline::thuốc nào?}} là thuốc đầu tay trong sốc phản vệ`, BigPicture:
 
-        Xử trí sốc phản vệ:
-        1. Ngừng tác nhân, gọi hỗ trợ
-        2. ➜ Adrenaline tiêm bắp ngay  ← thẻ này
-        3. Tư thế nằm, kê cao chân; oxy
-        4. Dịch truyền nếu tụt huyết áp
-        5. Nhắc lại adrenaline nếu chưa đáp ứng
-        6. Thuốc hỗ trợ: kháng histamin, corticoid
-        7. Theo dõi phản ứng pha 2
+        Khi nghi ngờ phản vệ, ngừng ngay tác nhân và gọi hỗ trợ. <b>Tiêm bắp adrenaline ngay lập tức
+        ở mặt trước ngoài đùi</b>, người lớn 0,5 mg, nhắc lại sau 5–15 phút nếu chưa đáp ứng. Đặt
+        bệnh nhân nằm, kê cao chân, cho thở oxy, truyền dịch nếu tụt huyết áp. Kháng histamin và
+        corticoid chỉ là thuốc hỗ trợ, không thay thế adrenaline.
 
 11. **Multiple choice A/B/C/D:** use `(TheFreeKorean) TEMPLATE TOPIK TEST 💯` (any subject, not only TOPIK);
     fields, quality rules and how to create it: `references/note-types/mcq-abcd/README.md`.
