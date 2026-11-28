@@ -1,0 +1,537 @@
+/* ===== APPLE PREMIUM MINIMALISM DESIGN (OPTIMIZED) ===== */
+
+/* ---------- Khung Nền Hệ Thống & Font Stack Toàn Diện ---------- */
+.card {
+    font-family: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 20px;
+    line-height: 1.6;
+    text-align: center;
+    color: #1d1d1f; 
+    background-color: #f2f2f7; 
+    padding: 24px 16px;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.apple-container {
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    text-align: left;
+}
+
+/* ---------- Thiết Kế Khối Giao Diện (Cards) ---------- */
+.apple-card {
+    background-color: #ffffff;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.02);
+    border: 1px solid rgba(0, 0, 0, 0.01);
+    box-sizing: border-box;
+}
+
+.block-de {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 0 8px;
+}
+
+.de-content {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #8e8e93;
+    background-color: rgba(0, 0, 0, 0.04);
+    padding: 6px 16px;
+    border-radius: 20px;
+    line-height: 1.4;
+    max-height: 100px;
+    overflow-y: auto;
+}
+.de-content::-webkit-scrollbar { width: 4px; }
+.de-content::-webkit-scrollbar-thumb { background: #c7c7cc; border-radius: 10px; }
+
+.main-card { border-left: 0; }
+
+.korean-text {
+    font-size: 22px;
+    font-weight: 500;
+    text-align: left;
+    color: #1d1d1f;
+    margin: 10px 0 20px 0;
+    letter-spacing: -0.01em;
+    line-height: 2.0 !important; /* Tăng khoảng cách dòng cho ô gõ */
+}
+
+.block-back { border-left: 4px solid #ffcc00; }
+.back-content { font-size: 17px; color: #3a3a3c; }
+
+.block-audio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-left: 4px solid #34c759;
+}
+
+.block-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+.block-link:active { background-color: #e5e5ea; transform: scale(0.99); }
+.link-wrapper { width: 100%; }
+.chevron-right { font-size: 20px; color: #c7c7cc; font-weight: 300; padding-left: 12px; user-select: none; }
+
+.block-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #8e8e93;
+    margin-bottom: 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    width: 100%;
+}
+
+/* ---------- Thiết Kế Thẻ Cloze Cao Cấp ---------- */
+.cloze[data-cloze] {
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #007aff;
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+.cloze:not([data-cloze]) {
+    font-weight: 600;
+    color: #007aff;
+    background-color: rgba(0, 122, 255, 0.1);
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+.cloze b, .cloze strong { color: inherit; }
+
+/* ---------- Ẩn Ô Nhập Liệu Mặc Định Của Anki ---------- */
+.typing-area { display: none !important; }
+#typeans { display: none !important; }
+
+/* ---------- Style Ô Gõ Trực Tiếp (Inline Input) ---------- */
+.apple-inline-input {
+    font-family: "SF Pro Text", "Segoe UI", sans-serif;
+    font-size: inherit;
+    font-weight: 600;
+    color: #1d1d1f; 
+    background-color: #f2f2f7; 
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 8px;
+    padding: 2px 8px;
+    margin: 0 6px;
+    text-align: center;
+    outline: none;
+    transition: all 0.2s ease;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+    max-width: 100%; 
+    box-sizing: border-box;
+    text-overflow: ellipsis;
+    vertical-align: baseline;
+}
+
+.apple-inline-input:focus {
+    color: #007aff; 
+    background-color: #ffffff; 
+    border-color: #007aff;
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+    text-overflow: clip;
+}
+
+.apple-inline-input.is-correct {
+    color: #248a3d !important;
+    border-color: #34c759 !important;
+    background-color: rgba(52, 199, 89, 0.15) !important;
+    box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.2) !important;
+}
+.apple-inline-input.is-incorrect {
+    color: #ff3b30 !important;
+    border-color: #ff3b30 !important;
+    background-color: rgba(255, 59, 48, 0.1) !important;
+    box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.2) !important;
+}
+
+/* ---------- Khu Vực Gợi Ý (Hint Section) ---------- */
+.hint-section {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+    transition: opacity 0.3s ease;
+}
+
+.apple-hint-display {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    font-family: "SF Pro Text", "Segoe UI", sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 0;
+    min-height: 44px;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    padding: 12px 16px;
+    background-color: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
+}
+
+.apple-hint-display .ch {
+    display: inline-block;
+    min-width: 0.6em;
+    text-align: center;
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+}
+
+.apple-hint-display .ch.blank { color: #6e6e73; }
+.apple-hint-display .ch.symbol { color: #8e8e93; font-weight: 500; }
+.apple-hint-display .ch.correct { color: #34c759; }
+.apple-hint-display .ch.assisted { color: #ff9500; }
+.apple-hint-display .ch.incorrect { 
+    color: #ff3b30; 
+    background-color: rgba(255, 59, 48, 0.08);
+    text-decoration: underline wavy #ff3b30;
+    text-underline-offset: 4px;
+}
+.apple-hint-display .ch.extra { color: #ff3b30; background-color: rgba(255, 59, 48, 0.15); }
+.apple-hint-display .ch.space { min-width: 0.4em; }
+
+.apple-hint-btn {
+    position: fixed;
+    bottom: 64px;
+    right: 20px;
+    z-index: 100;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #ffffff;
+    color: #8e8e93;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+.apple-hint-btn:active { transform: scale(0.92); background-color: #e5e5ea; }
+
+/* ---------- Nút Cài Đặt (Bật/Tắt Hint) ---------- */
+.settings-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 36px;
+    height: 36px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    cursor: pointer;
+    color: #8e8e93;
+    z-index: 100;
+    transition: all 0.2s ease;
+}
+.settings-toggle:active { transform: scale(0.9); }
+.settings-toggle.off { opacity: 0.5; }
+
+/* ---------- Định Dạng Text Nhấn Mạnh Inside ---------- */
+b, strong { font-weight: 700; color: #ff3b30; }
+i, em { font-style: italic; color: inherit; }
+u { text-decoration: none; border-bottom: 2px solid #007aff; padding-bottom: 1px; }
+
+/* =========================================
+   APPLE DARK MODE MATRIX
+   ========================================= */
+.nightMode .card { background-color: #000000; color: #f5f5f7; }
+.nightMode .apple-card { background-color: #1c1c1e; box-shadow: 0 4px 12px rgba(0,0,0,0.2); border: 1px solid rgba(255, 255, 255, 0.02); }
+.nightMode .de-content { background-color: rgba(255, 255, 255, 0.08); color: #a1a1a6; }
+.nightMode .de-content::-webkit-scrollbar-thumb { background: #48484a; }
+.nightMode .korean-text { color: #ffffff; }
+.nightMode .block-back { border-left-color: #ffd60a; }
+.nightMode .back-content { color: #e5e5ea; }
+.nightMode .block-audio { border-left-color: #30d158; }
+.nightMode .block-link:active { background-color: #2c2c2e; }
+.nightMode .chevron-right { color: #48484a; }
+.nightMode .block-label { border-bottom-color: rgba(255, 255, 255, 0.07); color: #8e8e93; }
+.nightMode .cloze[data-cloze] { background-color: #0a84ff; color: #ffffff; }
+.nightMode .cloze:not([data-cloze]) { background-color: rgba(10, 132, 255, 0.15); color: #0a84ff; }
+.nightMode b, .nightMode strong { color: #ff453a; }
+.nightMode u { border-bottom-color: #0a84ff; }
+
+/* Dark Mode cho Input & Hint */
+.nightMode .apple-inline-input { color: #f5f5f7; background-color: #2c2c2e; border-color: rgba(255,255,255,0.1); }
+.nightMode .apple-inline-input:focus { color: #0a84ff; background-color: #1c1c1e; border-color: #0a84ff; box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25); }
+.nightMode .apple-inline-input.is-correct { color: #30d158 !important; border-color: #30d158 !important; background-color: rgba(48, 209, 88, 0.15) !important; box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.2) !important; }
+.nightMode .apple-inline-input.is-incorrect { color: #ff453a !important; border-color: #ff453a !important; background-color: rgba(255, 69, 58, 0.15) !important; box-shadow: 0 0 0 3px rgba(255, 69, 58, 0.2) !important; }
+
+.nightMode .apple-hint-display { background-color: #1c1c1e; }
+.nightMode .apple-hint-display .ch.blank { color: #48484a; }
+.nightMode .apple-hint-display .ch.symbol { color: #636366; }
+.nightMode .apple-hint-display .ch.correct { color: #30d158; }
+.nightMode .apple-hint-display .ch.assisted { color: #ff9f0a; }
+.nightMode .apple-hint-display .ch.incorrect { color: #ff453a; background-color: rgba(255, 69, 58, 0.15); text-decoration-color: #ff453a; }
+.nightMode .apple-hint-display .ch.extra { background-color: rgba(255, 69, 58, 0.2); }
+.nightMode .apple-hint-btn { background-color: #2c2c2e; color: #a1a1a6; border-color: rgba(255, 255, 255, 0.1); }
+.nightMode .settings-toggle { background-color: #2c2c2e; color: #a1a1a6; }
+
+/* =========================================
+   MOBILE RESPONSIVE ACCELERATION
+   ========================================= */
+@media screen and (max-width: 600px) {
+    .card { padding: 16px 8px; }
+    .apple-card { padding: 18px 16px; margin-bottom: 12px; border-radius: 14px; }
+    .korean-text { font-size: 20px; }
+}
+
+/* ---------- Style Ô Gõ Trực Tiếp (Inline Input) ---------- */
+.apple-inline-input {
+    font-family: "SF Pro Text", "Segoe UI", sans-serif;
+    font-size: inherit;
+    font-weight: 600;
+    color: #1d1d1f; 
+    background-color: #f2f2f7; 
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 8px;
+    padding: 2px 8px;
+    margin: 0 6px;
+    text-align: center;
+    outline: none;
+    transition: all 0.2s ease;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+    max-width: 100%; 
+    box-sizing: border-box;
+    text-overflow: ellipsis;
+    vertical-align: baseline;
+}
+
+/* THÊM ĐOẠN NÀY: Style cho chữ gợi ý (Hint) mờ bên trong ô gõ */
+.apple-inline-input::placeholder {
+    color: #aeaeb2;
+    font-weight: 500;
+    font-size: 0.85em;
+    opacity: 1;
+}
+.nightMode .apple-inline-input::placeholder {
+    color: #636366;
+}
+/* --------------------------------------------------------- */
+
+.apple-inline-input:focus {
+    color: #007aff; 
+    background-color: #ffffff; 
+    border-color: #007aff;
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+    text-overflow: clip;
+}
+
+/* Thêm class này để gom nhóm các chữ cái trong cùng 1 từ */
+.word-group {
+    display: flex;
+    flex-wrap: nowrap; /* Cấm ngắt dòng giữa chừng trong 1 từ */
+    gap: 2px;
+}
+
+/* ===== FLOATING HINT & SETTINGS MENU (moi) ===== */
+.hint-section.floating {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 12px;
+    z-index: 100;
+    margin-top: 0;
+    max-height: 40vh;
+}
+/* khong con khung ngoai cho floating */
+body.floating .apple-container { padding-bottom: 110px; }
+.settings-menu {
+    position: fixed;
+    bottom: 64px;
+    right: 16px;
+    z-index: 200;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    padding: 6px;
+    min-width: 190px;
+    display: none;
+}
+.settings-menu.open { display: block; }
+.settings-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-family: "SF Pro Text", "Segoe UI", sans-serif;
+    font-size: 14px;
+    color: #1d1d1f;
+    cursor: pointer;
+    user-select: none;
+}
+.settings-menu-item:hover { background: rgba(0, 0, 0, 0.04); }
+.settings-menu-item .check { width: 18px; color: #007aff; font-weight: 700; }
+.nightMode .settings-menu { background: #2c2c2e; border-color: rgba(255, 255, 255, 0.08); }
+.nightMode .settings-menu-item { color: #f5f5f7; }
+.nightMode .settings-menu-item:hover { background: rgba(255, 255, 255, 0.06); }
+@media screen and (max-width: 600px) {
+    .hint-section.floating { left: 8px; right: 52px; bottom: 8px; gap: 6px; }
+    .apple-hint-display { max-height: 120px; overflow-y: auto; font-size: 18px; }
+    .apple-hint-btn { width: 32px; height: 32px; bottom: 60px; right: 16px; font-size: 16px; }
+}
+
+/* Pill nổi: bớt chói - nền mềm + viền nhẹ thay vì trắng tinh */
+/* Pill nổi: xanh pastel nhạt - nổi vừa đủ, không chói */
+.hint-section.floating .apple-hint-display {
+    background: #dcecfc;
+    border: 1px solid rgba(11, 79, 158, 0.25);
+    box-shadow: 0 3px 12px rgba(37, 99, 235, 0.18);
+    color: #0b4f9e;
+}
+.hint-section.floating .apple-hint-display .ch.blank { color: #5b7fb4; }
+.hint-section.floating .apple-hint-display .ch.symbol { color: #6b83a4; }
+.hint-section.floating .apple-hint-display .ch.correct { color: #15803d; }
+.hint-section.floating .apple-hint-display .ch.incorrect { color: #b91c1c; }
+.hint-section.floating .apple-hint-display .ch.assisted { color: #c2743a; }
+.hint-section.floating .apple-hint-display .ch.extra { color: #b91c1c; }
+.nightMode .hint-section.floating .apple-hint-display {
+    background: #1e3a5f;
+    border-color: rgba(147, 197, 253, 0.35);
+    box-shadow: 0 3px 12px rgba(30, 64, 175, 0.35);
+    color: #dbeafe;
+}
+.nightMode .hint-section.floating .apple-hint-display .ch.blank { color: #93b8e8; }
+.nightMode .hint-section.floating .apple-hint-display .ch.symbol { color: #9fc3ea; }
+.nightMode .hint-section.floating .apple-hint-display .ch.correct { color: #86efac; }
+.nightMode .hint-section.floating .apple-hint-display .ch.incorrect { color: #fca5a5; }
+.nightMode .hint-section.floating .apple-hint-display .ch.assisted { color: #fdba74; }
+.nightMode .hint-section.floating .apple-hint-display .ch.extra { color: #fca5a5; }
+
+/* Đề dời xuống dưới cùng */
+.block-de.de-bottom { margin-bottom: 0; margin-top: 20px; }
+
+/* Ẩn Đề */
+.block-de.de-hidden { display: none !important; }
+/* ===== CĂN LỀ VĂN BẢN (TEXT ALIGNMENT SEGMENTED CONTROL) ===== */
+.settings-menu {
+    min-width: 215px !important;
+}
+.settings-align-box {
+    padding: 8px 10px 10px;
+    margin: 4px 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.settings-align-label {
+    font-family: "SF Pro Text", "Segoe UI", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #8e8e93;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    user-select: none;
+    cursor: pointer;
+}
+.settings-align-label:hover {
+    color: #007aff;
+}
+.settings-align-options {
+    display: flex;
+    background: #f2f2f7;
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+}
+.align-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 0;
+    border: none;
+    background: transparent;
+    color: #6e6e73;
+    border-radius: 7px;
+    font-family: "SF Pro Text", "Segoe UI", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+    outline: none;
+}
+.align-btn svg {
+    display: inline-block;
+    vertical-align: middle;
+}
+.align-btn:hover {
+    color: #1d1d1f;
+}
+.align-btn:active {
+    transform: scale(0.96);
+}
+.align-btn.active {
+    background: #007aff;
+    color: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 122, 255, 0.35);
+}
+
+/* Dark mode cho căn lề */
+.nightMode .settings-align-box {
+    border-top-color: rgba(255, 255, 255, 0.08);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+.nightMode .settings-align-label {
+    color: #98989d;
+}
+.nightMode .settings-align-label:hover {
+    color: #0a84ff;
+}
+.nightMode .settings-align-options {
+    background: #1c1c1e;
+}
+.nightMode .align-btn {
+    color: #8e8e93;
+}
+.nightMode .align-btn:hover {
+    color: #f5f5f7;
+}
+.nightMode .align-btn.active {
+    background: #0a84ff;
+    color: #ffffff;
+    box-shadow: 0 1px 4px rgba(10, 132, 255, 0.45);
+}

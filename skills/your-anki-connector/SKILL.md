@@ -194,15 +194,40 @@ Community consensus from r/Anki, r/medicalschoolanki and the Anki forums (2026-1
    high-yield and missed-question facts; order clozes in clinical sequence (c1 first step → cn definitive test or
    treatment); keep side details in **Extra**, unclozed; never invent doses or thresholds.
 
-9. **Question + cloze answer** (second style, often better than a cloze sentence): a plain question on top, the
-   answer below with only its key part clozed. The answer must come in **3–5 seconds**; if it takes longer, the card
-   asks too much → split it.
+9. **Question + cloze answer** (second style): a plain question on top, the answer below with only its key part
+   clozed. The answer must come in **3–5 seconds**; longer → the card asks too much, split it. The question narrows
+   the answer to one thing, so rule 1 holds by construction. Examples (field `Text`):
 
-       Thuốc đầu tay trong sốc phản vệ là gì?
-       {{c1::Adrenaline (epinephrine)}} tiêm bắp
+       Thuốc đầu tay trong sốc phản vệ là gì?<br>{{c1::Adrenaline}} tiêm bắp đùi
+       Liều adrenaline tiêm bắp cho người lớn bị phản vệ?<br>{{c1::0,5 mg}} (dung dịch 1 mg/mL)
+       Thiếu vitamin nào gây bệnh Wernicke?<br>{{c1::B1 (thiamine)}}
+       Thuốc giải độc của paracetamol?<br>{{c1::N-acetylcystein}}
+       Nhóm máu chuyên cho (cho được mọi nhóm) là?<br>{{c1::O âm tính}}
+       Ngưỡng HbA1c chẩn đoán đái tháo đường?<br>≥ {{c1::6,5}} %
+       Thần kinh nào chi phối cơ delta?<br>Thần kinh {{c1::nách}}
+       "-itis" trong thuật ngữ y khoa nghĩa là gì?<br>{{c1::viêm}}
+       Ngữ pháp -(으)ㄹ 수 있다 nghĩa là gì?<br>{{c1::có thể}} làm gì
+       "Tôi đã ăn rồi" dùng đuôi quá khứ nào với 먹다?<br>먹{{c1::었어요}}
+       Trợ từ chủ ngữ sau danh từ có patchim?<br>{{c1::이}}
+       Past participle of "bring"?<br>{{c1::brought}}
+       "Look forward to" is followed by which verb form?<br>{{c1::V-ing}}
+       Năm Điện Biên Phủ thắng lợi?<br>{{c1::1954}}
+       Git command to undo the last commit but keep the changes?<br>{{c1::git reset --soft HEAD~1}}
 
-       What does the suffix "-itis" mean?
-       {{c1::inflammation}}
+   Not 3–5 s (split it): ❌ `Các tác dụng phụ của corticoid?<br>{{c1::…8 items…}}` → one card per important effect,
+   or a list cloze per rule 3.
+
+10. **Cloze note types and BigPicture.** Use `(AnkiVN) Cloze` (reveal only) or `(AnkiVN) Cloze Typing` (type the
+    answer; for spelling, words, short formulas). Fields: `Text` (the cloze), `Back` (explanation), `Đề` (instruction
+    shown on top, optional), `Audio`, `Link` (source URL), `BigPicture`. Files and how to create them in another
+    collection: `references/note-types/cloze/README.md`.
+    **BigPicture** = 1–3 sentences placing this fact in the whole topic (which system, mechanism or chapter it belongs
+    to and why it matters), shown on the back, so the user learns a connected map, not isolated fragments. Cards cut
+    from one passage may share it. e.g. *Phản vệ là sốc phân bố qua IgE; adrenaline là thuốc đầu tay vì đảo ngược giãn
+    mạch và co thắt phế quản; corticoid và kháng histamin chỉ hỗ trợ.*
+
+11. **Multiple choice A/B/C/D:** use `(TheFreeKorean) TEMPLATE TOPIK TEST 💯` (any subject, not only TOPIK);
+    fields, quality rules and how to create it: `references/note-types/mcq-abcd/README.md`.
 
 Good: `First-line treatment of anaphylaxis is {{c1::adrenaline (epinephrine)}}, given {{c2::IM, outer thigh}},
 adult dose {{c3::0.5 mg::dose}}.` Extra: repeat after 5–15 min if no response.

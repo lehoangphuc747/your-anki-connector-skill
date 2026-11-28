@@ -1,0 +1,414 @@
+<div class="card-container">
+    <div id="raw-data" style="display:none;">
+        <div id="raw-id">{{id}}</div>
+        <div id="raw-answer-a">{{answer_a}}</div>
+        <div id="raw-answer-b">{{answer_b}}</div>
+        <div id="raw-answer-c">{{answer_c}}</div>
+        <div id="raw-answer-d">{{answer_d}}</div>
+    </div>
+
+    <!-- Settings Button (Fixed Position) -->
+    <div class="settings-btn" onclick="toggleSettings()">⚙️</div>
+    
+    <!-- Settings Modal -->
+    <div class="settings-modal" id="settings-modal">
+        <div class="settings-content">
+            <div class="settings-title">SETTINGS</div>
+            <div class="settings-option">
+                <label>
+                    <input type="checkbox" id="setting-numbers" onchange="toggleNumbers()">
+                    <span>ABCD → 1234</span>
+                </label>
+            </div>
+            <div class="settings-option">
+                <label>
+                    <input type="checkbox" id="setting-hide-tags" onchange="toggleHideTags()">
+                    <span>Ẩn Tags</span>
+                </label>
+            </div>
+            <div class="settings-option">
+                <label>
+                    <input type="checkbox" id="setting-hide-header" onchange="toggleHideHeader()">
+                    <span>Ẩn Header</span>
+                </label>
+            </div>
+            <div class="settings-option">
+                <label>
+                    <input type="checkbox" id="setting-hide-question-form" onchange="toggleHideQuestionForm()">
+                    <span>Ẩn đề bài</span>
+                </label>
+            </div>
+            <div class="settings-option">
+                <label>
+                    <input type="checkbox" id="setting-hide-instruction" onchange="toggleHideInstruction()">
+                    <span>Ẩn hướng dẫn làm bài</span>
+                </label>
+            </div>
+            <div class="settings-option">
+                <label>
+                    <input type="checkbox" id="setting-hide-author" onchange="toggleHideAuthor()">
+                    <span>Ẩn Người biên soạn</span>
+                </label>
+            </div>
+            <div class="settings-option">
+                <label>
+                    <input type="checkbox" id="setting-hide-tfk" onchange="toggleHideTFK()">
+                    <span>Ẩn The Free Korean</span>
+                </label>
+            </div>
+            <div class="settings-close" onclick="toggleSettings()">✕</div>
+        </div>
+    </div>
+    
+    <!-- Header Info -->
+    <div class="header">
+        <div class="header-badges">
+            <span class="badge badge-topik">{{topik}}</span>
+            <span class="badge badge-test">{{test}}</span>
+            <span class="badge badge-format">{{format_type}}</span>
+            <span class="badge badge-qtype">{{question_type}}</span>
+        </div>
+        <div class="header-right">
+            <div class="header-id">#{{id}}</div>
+        </div>
+    </div>
+
+    <!-- Question Section -->
+    <div class="question-section">
+        {{#question_form}}
+        <div class="question-form">{{edit:question_form}}</div>
+        {{/question_form}}
+        
+        {{#question_audio}}
+        <div class="question-audio">
+            <div class="audio-label">AUDIO</div>
+            {{question_audio}}
+        </div>
+        {{/question_audio}}
+        
+        {{#question_image}}
+        <div class="question-image">{{question_image}}</div>
+        {{/question_image}}
+        
+        <div class="question">{{edit:question}}</div>
+    </div>
+
+    <!-- Answer Options -->
+    <div class="answers" id="answers-container">
+        <div class="answer" data-choice="" data-position="1">
+            <span class="answer-label">A</span>
+            <span class="answer-text"></span>
+        </div>
+        <div class="answer" data-choice="" data-position="2">
+            <span class="answer-label">B</span>
+            <span class="answer-text"></span>
+        </div>
+        <div class="answer" data-choice="" data-position="3">
+            <span class="answer-label">C</span>
+            <span class="answer-text"></span>
+        </div>
+        <div class="answer" data-choice="" data-position="4">
+            <span class="answer-label">D</span>
+            <span class="answer-text"></span>
+        </div>
+    </div>
+
+    {{#question_instruction}}
+    <!-- Instruction Toggle -->
+    <div class="instruction-wrapper">
+        <div class="instruction-toggle" onclick="toggleInstruction()">
+            <span class="instruction-icon">💡</span>
+            <span class="instruction-label">Hướng dẫn làm bài</span>
+            <span class="instruction-arrow" id="instruction-arrow">▼</span>
+        </div>
+        <div class="instruction-content" id="instruction-content">
+            {{question_instruction}}
+        </div>
+    </div>
+    {{/question_instruction}}
+
+    <!-- Tags -->
+    {{#Tags}}
+    <div class="tags-section">
+        <span class="tags-icon">🏷️</span>
+        <span class="tags">{{Tags}}</span>
+    </div>
+    {{/Tags}}
+
+    <!-- Author Credit -->
+    <div class="author-section">
+        <span class="author-label">Người biên soạn:</span>
+        <a href="https://www.facebook.com/tui.la.phuc747/" class="author-link">Lê Hoàng Phúc (Tiếng Hàn Phúc Lee)</a>
+    </div>
+
+    <!-- The Free Korean -->
+    <div class="tfk-section">
+        <a href="https://thefreekorean.com/" class="tfk-link">The Free Korean</a>
+    </div>
+</div>
+
+<script>
+// ===== HIGHLIGHT BLANK PLACEHOLDERS =====
+(function highlightBlanks() {
+    var elements = document.querySelectorAll('.question, .question-form');
+    elements.forEach(function(el) {
+        el.innerHTML = el.innerHTML.replace(/\(\s*\)/g, '<span class="blank-placeholder"></span>');
+    });
+})();
+
+// ===== TOPIK TEST - Answer Selection System =====
+var hasAnswered = false;
+var selectedLetter = null;
+
+// ===== INSTRUCTION TOGGLE =====
+function toggleInstruction() {
+    var content = document.getElementById('instruction-content');
+    var arrow = document.getElementById('instruction-arrow');
+    if (content && arrow) {
+        var isHidden = content.style.display === 'none' || !content.style.display;
+        content.style.display = isHidden ? 'block' : 'none';
+        arrow.textContent = isHidden ? '▲' : '▼';
+    }
+}
+
+// ===== SETTINGS FUNCTIONS =====
+function toggleSettings() {
+    var modal = document.getElementById('settings-modal');
+    modal.classList.toggle('show');
+}
+
+function toggleNumbers() {
+    var useNumbers = document.getElementById('setting-numbers').checked;
+    var labels = document.querySelectorAll('.answer-label');
+    var numberMap = ['1', '2', '3', '4'];
+    var letterMap = ['A', 'B', 'C', 'D'];
+    
+    labels.forEach(function(label, index) {
+        label.textContent = useNumbers ? numberMap[index] : letterMap[index];
+    });
+    
+    // Lưu setting
+    try {
+        localStorage.setItem('topik_useNumbers', useNumbers);
+    } catch(e) {}
+}
+
+function toggleHideTags() {
+    var hideTags = document.getElementById('setting-hide-tags').checked;
+    var tagsSection = document.querySelector('.tags-section');
+    if (tagsSection) {
+        tagsSection.style.display = hideTags ? 'none' : 'flex';
+    }
+    
+    // Lưu setting
+    try {
+        localStorage.setItem('topik_hideTags', hideTags);
+    } catch(e) {}
+}
+
+function toggleHideHeader() {
+    var hideHeader = document.getElementById('setting-hide-header').checked;
+    var header = document.querySelector('.header');
+    if (header) {
+        header.style.display = hideHeader ? 'none' : 'flex';
+    }
+    
+    // Lưu setting
+    try {
+        localStorage.setItem('topik_hideHeader', hideHeader);
+    } catch(e) {}
+}
+
+function toggleHideQuestionForm() {
+    var hideQuestionForm = document.getElementById('setting-hide-question-form').checked;
+    var questionForm = document.querySelector('.question-form');
+    if (questionForm) {
+        questionForm.style.display = hideQuestionForm ? 'none' : 'block';
+    }
+    
+    try {
+        localStorage.setItem('topik_hideQuestionForm', hideQuestionForm);
+    } catch(e) {}
+}
+
+function toggleHideInstruction() {
+    var hideInstruction = document.getElementById('setting-hide-instruction').checked;
+    var instructionWrapper = document.querySelector('.instruction-wrapper');
+    if (instructionWrapper) {
+        instructionWrapper.style.display = hideInstruction ? 'none' : 'block';
+    }
+    
+    try {
+        localStorage.setItem('topik_hideInstruction', hideInstruction);
+    } catch(e) {}
+}
+
+function toggleHideAuthor() {
+    var hideAuthor = document.getElementById('setting-hide-author').checked;
+    var authorSection = document.querySelector('.author-section');
+    if (authorSection) {
+        authorSection.style.display = hideAuthor ? 'none' : 'flex';
+    }
+    
+    try {
+        localStorage.setItem('topik_hideAuthor', hideAuthor);
+    } catch(e) {}
+}
+
+function toggleHideTFK() {
+    var hideTFK = document.getElementById('setting-hide-tfk').checked;
+    var tfkSection = document.querySelector('.tfk-section');
+    if (tfkSection) {
+        tfkSection.style.display = hideTFK ? 'none' : 'flex';
+    }
+    
+    try {
+        localStorage.setItem('topik_hideTFK', hideTFK);
+    } catch(e) {}
+}
+
+// Load saved settings
+(function loadSettings() {
+    try {
+        var useNumbers = localStorage.getItem('topik_useNumbers') === 'true';
+        var hideTags = localStorage.getItem('topik_hideTags') === 'true';
+        var hideHeader = localStorage.getItem('topik_hideHeader') === 'true';
+        var hideQuestionForm = localStorage.getItem('topik_hideQuestionForm') === 'true';
+        var hideInstruction = localStorage.getItem('topik_hideInstruction') === 'true';
+        var hideAuthor = localStorage.getItem('topik_hideAuthor') === 'true';
+        var hideTFK = localStorage.getItem('topik_hideTFK') === 'true';
+        
+        document.getElementById('setting-numbers').checked = useNumbers;
+        document.getElementById('setting-hide-tags').checked = hideTags;
+        document.getElementById('setting-hide-header').checked = hideHeader;
+        document.getElementById('setting-hide-question-form').checked = hideQuestionForm;
+        document.getElementById('setting-hide-instruction').checked = hideInstruction;
+        document.getElementById('setting-hide-author').checked = hideAuthor;
+        document.getElementById('setting-hide-tfk').checked = hideTFK;
+        
+        if (useNumbers) toggleNumbers();
+        if (hideTags) toggleHideTags();
+        if (hideHeader) toggleHideHeader();
+        if (hideQuestionForm) toggleHideQuestionForm();
+        if (hideInstruction) toggleHideInstruction();
+        if (hideAuthor) toggleHideAuthor();
+        if (hideTFK) toggleHideTFK();
+    } catch(e) {}
+})();
+
+// Shuffle nội dung đáp án khi load card
+(function() {
+    function getRawHtml(id) {
+        var node = document.getElementById(id);
+        return node ? node.innerHTML : '';
+    }
+
+    function getRawText(id) {
+        var node = document.getElementById(id);
+        return node ? (node.textContent || '').trim() : '';
+    }
+
+    // Dữ liệu đáp án gốc
+    var originalAnswers = [
+        { choice: 'A', text: getRawHtml('raw-answer-a') },
+        { choice: 'B', text: getRawHtml('raw-answer-b') },
+        { choice: 'C', text: getRawHtml('raw-answer-c') },
+        { choice: 'D', text: getRawHtml('raw-answer-d') }
+    ];
+    
+    // Fisher-Yates shuffle
+    for (var i = originalAnswers.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = originalAnswers[i];
+        originalAnswers[i] = originalAnswers[j];
+        originalAnswers[j] = temp;
+    }
+    
+    // Lưu thứ tự shuffle vào sessionStorage để Back template đọc
+    var shuffleOrder = originalAnswers.map(function(item) { return item.choice; });
+    try {
+        sessionStorage.setItem('shuffleOrder', JSON.stringify(shuffleOrder));
+    } catch(e) {}
+    
+    // Gán nội dung đã shuffle vào các vị trí A, B, C, D
+    var answerDivs = document.querySelectorAll('#answers-container .answer');
+    answerDivs.forEach(function(div, index) {
+        var shuffledItem = originalAnswers[index];
+        div.setAttribute('data-choice', shuffledItem.choice); // Lưu đáp án gốc
+        div.querySelector('.answer-text').innerHTML = shuffledItem.text;
+        
+        // Gán onclick
+        div.onclick = function() {
+            toggleSelection(this, shuffledItem.choice);
+        };
+    });
+})();
+
+function toggleSelection(element, letter) {
+    // Chống double-click
+    if (hasAnswered) return;
+    hasAnswered = true;
+    
+    // Lưu lựa chọn
+    selectedLetter = letter.toUpperCase();
+    window.userChoice = selectedLetter;
+    
+    // Lưu vào sessionStorage để Back template đọc
+    try {
+        sessionStorage.setItem('userChoice', selectedLetter);
+        sessionStorage.setItem('cardId', getRawText('raw-id'));
+    } catch(e) {}
+    
+    // Visual feedback - đánh dấu đáp án đã chọn
+    element.classList.add('selected');
+    
+    // Disable tất cả các đáp án khác
+    var answers = document.querySelectorAll('.answer');
+    answers.forEach(function(ans) {
+        ans.style.pointerEvents = 'none';
+        if (ans !== element) {
+            ans.classList.add('disabled');
+        }
+    });
+    
+    // Tự động lật thẻ sau 300ms
+    setTimeout(function() {
+        showAnswerCard();
+    }, 300);
+}
+
+function showAnswerCard() {
+    // 1. Desktop Anki (Python bridge)
+    if (typeof pycmd !== 'undefined') {
+        pycmd('ans');
+    }
+    // 2. AnkiMobile iOS
+    else if (typeof study !== 'undefined' && typeof study.drawAnswer === 'function') {
+        study.drawAnswer();
+    }
+    // 3. AnkiDroid - Global function
+    else if (typeof showAnswer === 'function') {
+        showAnswer();
+    }
+    // 4. AnkiDroid - Object methods
+    else if (typeof AnkiDroidJS !== 'undefined') {
+        AnkiDroidJS.showAnswer();
+    }
+    // 5. Fallback: Click nút "Show Answer"
+    else {
+        var ansBtn = document.getElementById('ansbut');
+        if (ansBtn) ansBtn.click();
+    }
+}
+
+// Reset state khi load card mới
+try {
+    var rawIdNode = document.getElementById('raw-id');
+    var currentId = rawIdNode ? (rawIdNode.textContent || '').trim() : '';
+    var storedId = sessionStorage.getItem('cardId');
+    if (storedId !== currentId) {
+        sessionStorage.removeItem('userChoice');
+        sessionStorage.removeItem('cardId');
+    }
+} catch(e) {}
+</script>

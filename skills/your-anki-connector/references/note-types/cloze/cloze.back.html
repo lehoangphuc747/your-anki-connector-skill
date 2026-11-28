@@ -1,0 +1,92 @@
+<div class="apple-container">
+    {{#Đề}}
+    <div class="block-de">
+        <div class="de-content">
+            {{Đề}}
+        </div>
+    </div>
+    {{/Đề}}
+
+    <div class="apple-card main-card">
+        <div class="korean-text">
+            {{edit:cloze:Text}}
+        </div>
+    </div>
+
+    {{#BigPicture}}
+    <div class="apple-card block-back block-bigpicture">
+        <span class="block-label">Big Picture / Bức tranh tổng thể</span>
+        <div class="back-content">
+            {{edit:BigPicture}}
+        </div>
+    </div>
+    {{/BigPicture}}
+
+    {{#Back}}
+    <div class="apple-card block-back">
+        <span class="block-label">Explanation / Giải thích</span>
+        <div class="back-content">
+            {{edit:Back}}
+        </div>
+    </div>
+    {{/Back}}
+
+    {{#Audio}}
+    <div class="apple-card block-audio">
+        <span class="block-label">Audio</span>
+        {{edit:Audio}}
+    </div>
+    {{/Audio}}
+
+    {{#Link}}
+    <div class="apple-card block-link" id="linkBlock">
+        <div class="link-wrapper">
+            <span class="block-label">Reference / Tham khảo</span>
+            <span id="linkContent">{{Link}}</span>
+        </div>
+        <span class="chevron-right">›</span>
+    </div>
+
+    <script>
+    (function(){
+        var block = document.getElementById('linkBlock');
+        var content = document.getElementById('linkContent');
+        if (!block || !content) return;
+
+        var a = content.querySelector('a');
+        if (a) {
+            block.onclick = function(){ window.open(a.href, '_blank'); };
+        } else {
+            var url = content.textContent.trim();
+            if (url.match(/^https?:\/\//)) {
+                block.onclick = function(){ window.open(url, '_blank'); };
+            }
+        }
+    })();
+    </script>
+    {{/Link}}
+</div>
+
+
+
+<script>
+(function(){
+    var textAlign = localStorage.getItem('ankiTextAlign') || 'left';
+    var kText = document.querySelector('.korean-text');
+    if (kText) kText.style.textAlign = textAlign;
+
+    var dePos = (localStorage.getItem('ankiDePosition') === 'bottom') ? 'bottom' : 'top';
+    var deHidden = (localStorage.getItem('ankiDeHidden') === 'true');
+    var de = document.querySelector('.block-de');
+    var container = document.querySelector('.apple-container');
+    if (!de || !container) return;
+    if (dePos === 'bottom') {
+        container.appendChild(de);
+        de.classList.add('de-bottom');
+    } else {
+        container.insertBefore(de, container.firstChild);
+        de.classList.remove('de-bottom');
+    }
+    if (deHidden) de.classList.add('de-hidden');
+})();
+</script>

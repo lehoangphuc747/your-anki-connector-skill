@@ -1,0 +1,201 @@
+<div class="apple-container">
+    {{#Đề}}
+    <div class="block-de">
+        <div class="de-content">
+            {{Đề}}
+        </div>
+    </div>
+    {{/Đề}}
+
+    <div class="apple-card main-card">
+        <div class="korean-text">
+            {{edit:cloze:Text}}
+        </div>
+
+        <!-- Ẩn khung chấm điểm mặc định của Anki -->
+        <div class="typing-result" style="display: none;">
+            {{type:cloze:Text}}
+        </div>
+    </div>
+
+    {{#BigPicture}}
+    <div class="apple-card block-back block-bigpicture">
+        <span class="block-label">Big Picture / Bức tranh tổng thể</span>
+        <div class="back-content">
+            {{edit:BigPicture}}
+        </div>
+    </div>
+    {{/BigPicture}}
+
+    {{#Back}}
+    <div class="apple-card block-back">
+        <span class="block-label">Explanation / Giải thích</span>
+        <div class="back-content">
+            {{edit:Back}}
+        </div>
+    </div>
+    {{/Back}}
+
+    {{#Audio}}
+    <div class="apple-card block-audio">
+        <span class="block-label">Audio</span>
+        {{edit:Audio}}
+    </div>
+    {{/Audio}}
+
+    {{#Link}}
+    <div class="apple-card block-link" id="linkBlock">
+        <div class="link-wrapper">
+            <span class="block-label">Reference / Tham khảo</span>
+            <span id="linkContent">{{Link}}</span>
+        </div>
+        <span class="chevron-right">›</span>
+    </div>
+
+    <script>
+    (function(){
+        var block = document.getElementById('linkBlock');
+        var content = document.getElementById('linkContent');
+        if (!block || !content) return;
+
+        var a = content.querySelector('a');
+        if (a) {
+            block.onclick = function(){ window.open(a.href, '_blank'); };
+        } else {
+            var url = content.textContent.trim();
+            if (url.match(/^https?:\/\//)) {
+                block.onclick = function(){ window.open(url, '_blank'); };
+            }
+        }
+    })();
+    </script>
+    {{/Link}}
+</div>
+
+<script>
+(function() {
+    var typedStr = sessionStorage.getItem('ankiUserTyped');
+    var clozeEls = document.querySelectorAll('.cloze');
+    
+    if (typedStr && clozeEls.length > 0) {
+        var typedAnswers = typedStr.split('|||');
+
+        // HÀM KHỬ DẤU TIẾNG VIỆT & KHOẢNG TRẮNG ĐẶC BIỆT
+        function removeTones(s) {
+            if (!s) return "";
+            var str = s.replace(/\u00a0/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            str = str.replace(/đ/g, 'd').replace(/Đ/g, 'D');
+            str = str.replace(/[ăâ]/g, 'a').replace(/[ĂÂ]/g, 'A');
+            str = str.replace(/[ê]/g, 'e').replace(/[Ê]/g, 'E');
+            str = str.replace(/[ôơ]/g, 'o').replace(/[ÔƠ]/g, 'O');
+            str = str.replace(/[ư]/g, 'u').replace(/[Ư]/g, 'U');
+            return str.toLowerCase().trim();
+        }
+        
+        function superNormalize(str) {
+            var s = removeTones(str);
+            return s.replace(/[\s\u00a0,.\/\-\(\)\[\]\!\?\"\'\:\;\+]/g, '');
+        }
+
+        // THUẬT TOÁN SMART DIFF
+        function getSmartDiff(oldStr, newStr) {
+            var matrix = [];
+            for (var i = 0; i <= oldStr.length; i++) {
+                matrix[i] = new Array(newStr.length + 1).fill(0);
+            }
+            for (var i = 1; i <= oldStr.length; i++) {
+                for (var j = 1; j <= newStr.length; j++) {
+                    if (removeTones(oldStr[i - 1]) === removeTones(newStr[j - 1])) {
+                        matrix[i][j] = matrix[i - 1][j - 1] + 1;
+                    } else {
+                        matrix[i][j] = Math.max(matrix[i - 1][j], matrix[i][j - 1]);
+                    }
+                }
+            }
+            
+            var i = oldStr.length;
+            var j = newStr.length;
+            var diff = [];
+            while (i > 0 || j > 0) {
+                var match = i > 0 && j > 0 && removeTones(oldStr[i - 1]) === removeTones(newStr[j - 1]);
+                if (match) {
+                    diff.unshift({ type: 'eq', val: oldStr[i - 1] });
+                    i--; j--;
+                } else if (j > 0 && (i === 0 || matrix[i][j - 1] >= matrix[i - 1][j])) {
+                    diff.unshift({ type: 'ins', val: newStr[j - 1] });
+                    j--;
+                } else if (i > 0 && (j === 0 || matrix[i][j - 1] < matrix[i - 1][j])) {
+                    diff.unshift({ type: 'del', val: oldStr[i - 1] });
+                    i--;
+                }
+            }
+            return diff;
+        }
+
+        clozeEls.forEach(function(el, index) {
+            var correct = el.textContent.replace(/\u00a0/g, ' ').trim();
+            var typed = (typedAnswers[index] || "").replace(/\u00a0/g, ' ').trim();
+
+            el.className = ""; 
+            el.style.fontWeight = "600";
+            el.style.padding = "0";
+            el.style.backgroundColor = "transparent";
+
+            var pillStyle = "padding: 2px 8px; border-radius: 8px; line-height: 1.6; word-break: break-word; -webkit-box-decoration-break: clone; box-decoration-break: clone;";
+
+            var typedCleanForCheck = superNormalize(typed);
+            var correctCleanForCheck = superNormalize(correct);
+
+            if (typed === "" || typed === "___") {
+                el.innerHTML = '<span style="' + pillStyle + ' background-color: rgba(255, 149, 0, 0.15); color: #d97706;">' + correct + '</span>';
+            } 
+            else if (typedCleanForCheck === correctCleanForCheck) {
+                el.innerHTML = '<span style="' + pillStyle + ' background-color: rgba(52, 199, 89, 0.15); color: #248a3d;">' + correct + '</span>';
+            } 
+            else {
+                var diff = getSmartDiff(typed, correct);
+                var typedHtml = '';
+                
+                diff.forEach(function(part) {
+                    var val = part.val === ' ' ? '&nbsp;' : part.val;
+                    if (part.type === 'eq') {
+                        typedHtml += '<span style="color: #248a3d;">' + val + '</span>';
+                    } else if (part.type === 'del') {
+                        typedHtml += '<span style="color: #ff3b30; text-decoration: line-through; opacity: 0.8;">' + val + '</span>';
+                    }
+                });
+
+                var wrongPill = '<span style="' + pillStyle + ' background-color: rgba(255, 59, 48, 0.1); margin-right: 4px;">' + typedHtml + '</span>';
+                var correctPill = '<span style="' + pillStyle + ' background-color: rgba(52, 199, 89, 0.15); color: #248a3d; margin-left: 4px;">' + correct + '</span>';
+                var arrow = '<span style="color: #ff3b30; font-weight: bold; font-size: 0.9em;">➔</span>';
+
+                el.innerHTML = '<span style="line-height: 2.2;">' + wrongPill + arrow + correctPill + '</span>';
+            }
+        });
+    }
+    
+    sessionStorage.removeItem('ankiUserTyped');
+})();
+</script>
+
+<script>
+(function(){
+    var textAlign = localStorage.getItem('ankiTextAlign') || 'left';
+    var kText = document.querySelector('.korean-text');
+    if (kText) kText.style.textAlign = textAlign;
+
+    var dePos = (localStorage.getItem('ankiDePosition') === 'bottom') ? 'bottom' : 'top';
+    var deHidden = (localStorage.getItem('ankiDeHidden') === 'true');
+    var de = document.querySelector('.block-de');
+    var container = document.querySelector('.apple-container');
+    if (!de || !container) return;
+    if (dePos === 'bottom') {
+        container.appendChild(de);
+        de.classList.add('de-bottom');
+    } else {
+        container.insertBefore(de, container.firstChild);
+        de.classList.remove('de-bottom');
+    }
+    if (deHidden) de.classList.add('de-hidden');
+})();
+</script>

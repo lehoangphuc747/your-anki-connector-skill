@@ -1,0 +1,563 @@
+<div class="apple-container">
+    {{#Đề}}
+    <div class="block-de">
+        <div class="de-content">{{Đề}}</div>
+    </div>
+    {{/Đề}}
+
+    <div class="apple-card main-card">
+        <div class="korean-text">
+            {{edit:cloze:Text}}
+        </div>
+        
+        <!-- Ô NHẬP LIỆU ẨN CỦA ANKI -->
+        <div class="typing-area">
+            {{type:cloze:Text}}
+        </div>
+    </div>
+
+    <!-- KHU VỰC GỢI Ý -->
+    <div class="hint-section" id="hint-section">
+        <div id="apple-hint-display" class="apple-hint-display"></div>
+    </div>
+</div>
+
+<!-- NÚT GỢI Ý "?" -->
+<button id="apple-hint-btn" class="apple-hint-btn" type="button" tabindex="-1" title="Gợi ý ký tự tiếp theo">?</button>
+
+<!-- NÚT CÀI ĐẶT BẬT/TẮT HINT -->
+<div class="settings-toggle" id="hint-toggle-btn" title="Cài đặt gợi ý">
+    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+</div>
+<div class="settings-menu" id="settings-menu">
+    <div class="settings-menu-item" data-opt="visible">
+        <span class="check"></span><span>Hiện gợi ý (_ _ _)</span>
+    </div>
+    <div class="settings-menu-item" data-opt="floating">
+        <span class="check"></span><span>Chế độ nổi (floating)</span>
+    </div>
+    <div class="settings-menu-item" data-opt="autoflip">
+        <span class="check"></span><span>Tự lật khi gõ xong</span>
+    </div>
+    <div class="settings-align-box" id="settings-align-box">
+        <div class="settings-align-label" id="align-label-btn" title="Chạm để đổi căn lề nhanh">Căn lề văn bản</div>
+        <div class="settings-align-options">
+            <button type="button" class="align-btn" data-align="left" title="Căn trái">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="14" y2="12"></line><line x1="3" y1="18" x2="18" y2="18"></line></svg>
+                <span>Trái</span>
+            </button>
+            <button type="button" class="align-btn" data-align="center" title="Căn giữa">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="6" y1="12" x2="18" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+                <span>Giữa</span>
+            </button>
+            <button type="button" class="align-btn" data-align="right" title="Căn phải">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="10" y1="12" x2="21" y2="12"></line><line x1="6" y1="18" x2="21" y2="18"></line></svg>
+                <span>Phải</span>
+            </button>
+        </div>
+    </div>
+    <div class="settings-menu-item" data-opt="de-pos">
+        <span class="check"></span><span class="de-pos-text">Vị trí Đề: trên cùng</span>
+    </div>
+    <div class="settings-menu-item" data-opt="de-hide">
+        <span class="check"></span><span class="de-hide-text">Ẩn Đề</span>
+    </div>
+</div>
+
+<script>
+(function() {
+    // HÀM GIẢI MÃ HTML ENTITIES & CHUẨN HÓA KHOẢNG TRẮNG ĐẶC BIỆT
+    function decodeHTML(html) {
+        if (!html) return "";
+        var txt = document.createElement('textarea');
+        txt.innerHTML = html;
+        return txt.value.replace(/\u00a0/g, ' ').replace(/&nbsp;/g, ' ');
+    }
+
+    function escapeHTML(str) {
+        if (!str) return "";
+        return str.replace(/&/g, '&amp;')
+                  .replace(/</g, '&lt;')
+                  .replace(/>/g, '&gt;')
+                  .replace(/"/g, '&quot;')
+                  .replace(/'/g, '&#39;');
+    }
+
+    function removeVietnameseTones(str) {
+        if (!str) return "";
+        str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        str = str.replace(/đ/g, 'd').replace(/Đ/g, 'D');
+        return str;
+    }
+
+    function superNormalize(str) {
+        var s = removeVietnameseTones(str).toLowerCase();
+        return s.replace(/[\s\u00a0,.\/\-\(\)\[\]\!\?\"\'\:\;\+]/g, '');
+    }
+
+    function calculateInputWidth(text) {
+        var cjkRegex = /[\u1100-\u11FF\u3130-\u318F\uA960-\uA97F\uAC00-\uD7AF\uD7B0-\uD7FF\u3000-\u9FFF\uFF00-\uFFEF]/g;
+        var cjkCount = (text.match(cjkRegex) || []).length;
+        var latinCount = text.length - cjkCount;
+        return Math.max(4, (cjkCount * 2.2) + (latinCount * 1.1) + 3);
+    }
+
+    setTimeout(function() {
+        var ankiInput = document.getElementById('typeans');
+        var clozeEls = document.querySelectorAll('.cloze');
+        var hintSection = document.getElementById('hint-section');
+        var hintDisplay = document.getElementById('apple-hint-display');
+        var hintBtn = document.getElementById('apple-hint-btn');
+        var toggleBtn = document.getElementById('hint-toggle-btn');
+        var settingsMenu = document.getElementById('settings-menu');
+        var isFloating = (localStorage.getItem('ankiHintFloating') || 'false') === 'true';
+        var isAutoFlip = (localStorage.getItem('ankiAutoFlip') !== 'false');
+        var textAlign = localStorage.getItem('ankiTextAlign') || 'left';
+        var dePos = (localStorage.getItem('ankiDePosition') === 'bottom') ? 'bottom' : 'top';
+        var deHidden = (localStorage.getItem('ankiDeHidden') === 'true');
+        function applyTextAlign() {
+            var kText = document.querySelector('.korean-text');
+            if (kText) kText.style.textAlign = textAlign;
+            if (settingsMenu) {
+                settingsMenu.querySelectorAll('.align-btn').forEach(function(btn) {
+                    btn.classList.toggle('active', btn.getAttribute('data-align') === textAlign);
+                });
+            }
+        }
+        function applyFloating() {
+            hintSection.classList.toggle('floating', isFloating);
+            document.body.classList.toggle('floating', isFloating);
+            if (isFloating && activeInput) renderHint(activeInput);
+        }
+        function applyDePosition() {
+            var container = document.querySelector('.apple-container');
+            var deBlock = document.querySelector('.block-de');
+            if (!container || !deBlock) return;
+            if (dePos === 'bottom') {
+                container.appendChild(deBlock);
+                deBlock.classList.add('de-bottom');
+            } else {
+                container.insertBefore(deBlock, container.firstChild);
+                deBlock.classList.remove('de-bottom');
+            }
+        }
+        function applyDeHidden() {
+            var deBlock = document.querySelector('.block-de');
+            if (!deBlock) return;
+            deBlock.classList.toggle('de-hidden', deHidden);
+        }
+        function refreshMenuChecks() {
+            if (!settingsMenu) return;
+            var vis = settingsMenu.querySelector('[data-opt="visible"] .check');
+            if (vis) vis.textContent = isHintVisible ? '\u2713' : '';
+            var flo = settingsMenu.querySelector('[data-opt="floating"] .check');
+            if (flo) flo.textContent = isFloating ? '\u2713' : '';
+            var af = settingsMenu.querySelector('[data-opt="autoflip"] .check');
+            if (af) af.textContent = isAutoFlip ? '\u2713' : '';
+            var dep = settingsMenu.querySelector('[data-opt="de-pos"] .check');
+            if (dep) dep.textContent = (dePos === 'bottom') ? '\u2713' : '';
+            var deText = settingsMenu.querySelector('[data-opt="de-pos"] .de-pos-text');
+            if (deText) deText.textContent = (dePos === 'bottom') ? 'Vị trí Đề: dưới cùng' : 'Vị trí Đề: trên cùng';
+            var dh = settingsMenu.querySelector('[data-opt="de-hide"] .check');
+            if (dh) dh.textContent = deHidden ? '\u2713' : '';
+            var dhText = settingsMenu.querySelector('[data-opt="de-hide"] .de-hide-text');
+            if (dhText) dhText.textContent = deHidden ? 'Hiện Đề' : 'Ẩn Đề';
+        }
+        
+        if (!ankiInput || clozeEls.length === 0) return;
+
+        var inlineInputs = [];
+        var activeInput = null;
+        var skipChars = ",./-()[]!?\"':;+ "; 
+
+        var isHintVisible = localStorage.getItem('ankiHintVisible') !== 'false';
+        function updateHintVisibility() {
+            hintSection.style.display = isHintVisible ? 'flex' : 'none';
+            if (isHintVisible) {
+                toggleBtn.classList.remove('off');
+            } else {
+                toggleBtn.classList.add('off');
+            }
+        }
+        updateHintVisibility();
+
+        toggleBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (settingsMenu) settingsMenu.classList.toggle('open');
+        });
+        document.addEventListener('click', function() {
+            if (settingsMenu) settingsMenu.classList.remove('open');
+        });
+        if (settingsMenu) {
+            settingsMenu.addEventListener('click', function(e) { e.stopPropagation(); });
+
+            settingsMenu.querySelectorAll('.align-btn').forEach(function(btn) {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    var a = btn.getAttribute('data-align');
+                    if (a) {
+                        textAlign = a;
+                        localStorage.setItem('ankiTextAlign', textAlign);
+                        applyTextAlign();
+                    }
+                });
+            });
+
+            var alignLabel = settingsMenu.querySelector('#align-label-btn');
+            if (alignLabel) {
+                alignLabel.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    var cycle = { 'left': 'center', 'center': 'right', 'right': 'left' };
+                    textAlign = cycle[textAlign] || 'left';
+                    localStorage.setItem('ankiTextAlign', textAlign);
+                    applyTextAlign();
+                });
+            }
+            settingsMenu.querySelectorAll('.settings-menu-item').forEach(function(item) {
+                item.addEventListener('click', function() {
+                    var opt = item.getAttribute('data-opt');
+                    if (opt === 'visible') {
+                        isHintVisible = !isHintVisible;
+                        localStorage.setItem('ankiHintVisible', isHintVisible);
+                        updateHintVisibility();
+                        if (isHintVisible && activeInput) renderHint(activeInput);
+                    } else if (opt === 'floating') {
+                        isFloating = !isFloating;
+                        localStorage.setItem('ankiHintFloating', isFloating ? 'true' : 'false');
+                        applyFloating();
+                    } else if (opt === 'autoflip') {
+                        isAutoFlip = !isAutoFlip;
+                        localStorage.setItem('ankiAutoFlip', isAutoFlip ? 'true' : 'false');
+                    } else if (opt === 'de-pos') {
+                        dePos = (dePos === 'top') ? 'bottom' : 'top';
+                        localStorage.setItem('ankiDePosition', dePos);
+                        applyDePosition();
+                    } else if (opt === 'de-hide') {
+                        deHidden = !deHidden;
+                        localStorage.setItem('ankiDeHidden', deHidden ? 'true' : 'false');
+                        applyDeHidden();
+                    }
+                    refreshMenuChecks();
+                });
+            });
+        }
+        applyFloating();
+        applyTextAlign();
+        applyDePosition();
+        applyDeHidden();
+        refreshMenuChecks();
+
+        function renderHint(inp) {
+            if (!isHintVisible || !inp) return;
+            var correct = inp.dataset.correct;
+            var typed = inp.value;
+            var html = '';
+            var tIdx = 0; 
+
+            var typedClean = typed.replace(/[\s\u00a0,.\/\-\(\)\[\]\!\?\"\'\:\;\+]/g, '');
+
+            // Tách đáp án thành các từ
+            var words = correct.split(' ');
+
+            for (var w = 0; w < words.length; w++) {
+                var word = words[w];
+                if (word === "") continue;
+                
+                html += '<div class="word-group">'; 
+
+                for (var i = 0; i < word.length; i++) {
+                    var char = word[i];
+                    if (skipChars.indexOf(char) !== -1) {
+                        html += '<span class="ch symbol">' + escapeHTML(char) + '</span>';
+                    } else {
+                        var tChar = typedClean[tIdx];
+                        if (tChar === undefined) {
+                            html += '<span class="ch blank">_</span>';
+                        } else {
+                            if (removeVietnameseTones(tChar).toLowerCase() === removeVietnameseTones(char).toLowerCase()) {
+                                html += '<span class="ch correct">' + escapeHTML(char) + '</span>';
+                            } else {
+                                html += '<span class="ch incorrect">' + escapeHTML(tChar) + '</span>';
+                            }
+                            tIdx++;
+                        }
+                    }
+                }
+                
+                html += '</div>';
+
+                if (w < words.length - 1) {
+                    html += '<span class="ch space"></span>';
+                }
+            }
+            hintDisplay.innerHTML = html;
+        }
+
+        hintBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (!activeInput) return;
+            
+            var correct = activeInput.dataset.correct;
+            var typed = activeInput.value;
+            var typedClean = typed.replace(/[\s\u00a0,.\/\-\(\)\[\]\!\?\"\'\:\;\+]/g, '');
+            
+            var nextCorrectChar = null;
+            var targetIdx = 0; 
+
+            for (var i = 0; i < correct.length; i++) {
+                var char = correct[i];
+                if (skipChars.indexOf(char) !== -1) continue;
+
+                var tChar = typedClean[targetIdx];
+                if (tChar === undefined || removeVietnameseTones(tChar).toLowerCase() !== removeVietnameseTones(char).toLowerCase()) {
+                    nextCorrectChar = char;
+                    break;
+                }
+                targetIdx++;
+            }
+
+            if (nextCorrectChar) {
+                activeInput.value = typed + nextCorrectChar;
+                var ev = new Event('input', { bubbles: true });
+                activeInput.dispatchEvent(ev);
+                activeInput.focus();
+            }
+        });
+
+        var autoFlipTimer = null;
+        var hasAutoFlipped = false;
+
+        function flipCard() {
+            clearTimeout(autoFlipTimer);
+            updateAnkiInput(true);
+            if (activeInput) activeInput.blur();
+
+            try {
+                if (typeof pycmd === 'function') {
+                    pycmd("ans");
+                    return;
+                } else if (typeof pycmd !== 'undefined') {
+                    pycmd("ans");
+                    return;
+                }
+            } catch (e) {}
+
+            try {
+                if (typeof window.showAnswer === 'function') {
+                    window.showAnswer();
+                    return;
+                }
+            } catch (e) {}
+
+            try {
+                if (typeof AnkiDroidJS === 'function') {
+                    if (!window.__ankiAdApi) {
+                        window.__ankiAdApi = new AnkiDroidJS({ version: '0.0.3', developer: 'admin@ankivn.com' });
+                    }
+                    if (window.__ankiAdApi && typeof window.__ankiAdApi.ankiShowAnswer === 'function') {
+                        window.__ankiAdApi.ankiShowAnswer();
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                if (typeof buttonAnswer !== 'undefined' && typeof buttonAnswer === 'function') {
+                    buttonAnswer();
+                    return;
+                }
+            } catch (e) {}
+
+            try {
+                if (typeof study !== 'undefined' && study && typeof study.drawAnswer === 'function') {
+                    study.drawAnswer();
+                    return;
+                }
+            } catch (e) {}
+
+            try {
+                var btn = document.getElementById('ansbut') || document.getElementById('showAnswer');
+                if (btn && btn.click) {
+                    btn.click();
+                    return;
+                }
+            } catch (e) {}
+
+            try {
+                var ev = new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true });
+                document.dispatchEvent(ev);
+            } catch (e) {}
+        }
+
+        function checkAutoFlip(currentInp, currentIndex) {
+            if (!isAutoFlip || hasAutoFlipped) return;
+
+            var typed = superNormalize(currentInp.value);
+            var correct = superNormalize(currentInp.dataset.correct);
+
+            // Nếu ô hiện tại đã đúng và còn ô tiếp theo chưa hoàn thành, chuyển focus sang ô đó
+            if (typed === correct && correct.length > 0 && inlineInputs.length > 1) {
+                for (var i = 0; i < inlineInputs.length; i++) {
+                    var nextIdx = (currentIndex + 1 + i) % inlineInputs.length;
+                    var otherInp = inlineInputs[nextIdx];
+                    var otherTyped = superNormalize(otherInp.value);
+                    var otherCorrect = superNormalize(otherInp.dataset.correct);
+                    if (otherTyped !== otherCorrect) {
+                        otherInp.focus();
+                        break;
+                    }
+                }
+            }
+
+            // Kiểm tra xem tất cả các ô cloze đã gõ đúng chưa
+            var allCorrect = inlineInputs.length > 0 && inlineInputs.every(function(inp) {
+                var t = superNormalize(inp.value);
+                var c = superNormalize(inp.dataset.correct);
+                return t === c && c.length > 0;
+            });
+
+            if (allCorrect) {
+                clearTimeout(autoFlipTimer);
+                autoFlipTimer = setTimeout(function() {
+                    var stillAllCorrect = inlineInputs.every(function(inp) {
+                        var t = superNormalize(inp.value);
+                        var c = superNormalize(inp.dataset.correct);
+                        return t === c && c.length > 0;
+                    });
+                    if (stillAllCorrect && !hasAutoFlipped) {
+                        hasAutoFlipped = true;
+                        flipCard();
+                    }
+                }, 280);
+            } else {
+                clearTimeout(autoFlipTimer);
+            }
+        }
+
+        function updateAnkiInput(force) {
+            if (hasAutoFlipped && !force) return;   // đã lật: giữ nguyên câu trả lời, không để bộ gõ chốt thêm ghi đè
+            var finalAnswers = [];
+            inlineInputs.forEach(function(inp) {
+                var typed = superNormalize(inp.value);
+                var correct = superNormalize(inp.dataset.correct);
+
+                if (typed === correct) {
+                    finalAnswers.push(inp.dataset.correct); 
+                } else {
+                    finalAnswers.push(inp.value.trim() === "" ? "___" : inp.value.trim());
+                }
+            });
+            var fullString = finalAnswers.join('|||');
+            ankiInput.value = fullString;
+            sessionStorage.setItem('ankiUserTyped', fullString);
+        }
+
+        clozeEls.forEach(function(el, index) {
+            var rawCloze = el.getAttribute('data-cloze');
+            if (!rawCloze) return;
+
+            var correctAns = decodeHTML(rawCloze);
+            
+            var rawText = decodeHTML(el.textContent.trim());
+            var hintText = "";
+            if (rawText.length > 2 && rawText[0] === '[' && rawText[rawText.length - 1] === ']') {
+                var insideBracket = rawText.substring(1, rawText.length - 1);
+                if (insideBracket !== "...") {
+                    hintText = insideBracket;
+                }
+            }
+
+            var inp = document.createElement('input');
+            inp.type = 'text';
+            inp.className = 'apple-inline-input';
+            inp.dataset.correct = correctAns;
+            
+            if (hintText) {
+                inp.placeholder = hintText;
+            }
+            
+            var textForWidth = (hintText.length > correctAns.length) ? hintText : correctAns;
+            var widthCh = calculateInputWidth(textForWidth);
+            if (hintText) widthCh += 1;
+            inp.style.width = widthCh + 'ch';
+
+            el.style.backgroundColor = 'transparent';
+            el.style.padding = '0';
+            el.style.color = 'inherit';
+
+            el.innerHTML = '';
+            el.appendChild(inp);
+            inlineInputs.push(inp);
+
+            inp.addEventListener('focus', function() {
+                activeInput = inp;
+                renderHint(inp);
+            });
+
+            inp.addEventListener('input', function() {
+                var typed = superNormalize(inp.value);
+                var correct = superNormalize(inp.dataset.correct);
+
+                if (typed === correct) {
+                    inp.classList.add('is-correct');
+                    inp.classList.remove('is-incorrect');
+                } else if (typed.length > 0 && correct.indexOf(typed) !== 0) {
+                    inp.classList.add('is-incorrect');
+                    inp.classList.remove('is-correct');
+                } else {
+                    inp.classList.remove('is-correct', 'is-incorrect');
+                }
+                updateAnkiInput(); 
+                renderHint(inp);
+                checkAutoFlip(inp, index);
+            });
+
+            inp.addEventListener('compositionend', function() { updateAnkiInput(); checkAutoFlip(inp, index); });
+
+            inp.addEventListener('blur', function() {
+                var typed = superNormalize(inp.value);
+                var correct = superNormalize(inp.dataset.correct);
+                if (typed !== "" && typed !== correct) {
+                    inp.classList.add('is-incorrect');
+                }
+            });
+
+            inp.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) {
+                    // Enter khi bộ gõ đang ráp chữ (Android báo 229 cho mọi phím): chờ bộ gõ chốt chữ rồi mới lật
+                    clearTimeout(autoFlipTimer);
+                    setTimeout(function() { updateAnkiInput(); hasAutoFlipped = true; flipCard(); }, 150);
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    clearTimeout(autoFlipTimer);
+                    hasAutoFlipped = true;
+                    flipCard();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    inp.blur(); 
+                } else if (e.ctrlKey && e.key === 'Delete') {
+                    e.preventDefault();
+                    inp.blur();
+                    var ev = new KeyboardEvent('keydown', { 
+                        key: 'Delete', 
+                        code: 'Delete', 
+                        keyCode: 46, 
+                        ctrlKey: true, 
+                        bubbles: true 
+                    });
+                    document.dispatchEvent(ev);
+                }
+            });
+        });
+
+        // AnkiDroid: chạm vào phần tử .tappable không kích hoạt cử chỉ lật thẻ (người dùng bật chạm-để-lật)
+        document.querySelectorAll('input, textarea, button, select, label, [onclick], .hint-section, .typing-area').forEach(function(el) { el.classList.add('tappable'); });
+
+        if (inlineInputs.length > 0) {
+            activeInput = inlineInputs[0];
+            inlineInputs[0].focus();
+            renderHint(inlineInputs[0]);
+        }
+    }, 50);
+})();
+</script>

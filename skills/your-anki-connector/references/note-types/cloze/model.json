@@ -1,0 +1,22 @@
+{
+ "fields": [
+  "Text",
+  "Back",
+  "Đề",
+  "Audio",
+  "Link",
+  "BigPicture"
+ ],
+ "isCloze": true,
+ "noteTypes": {
+  "(AnkiVN) Cloze Typing": [
+   "typing.front.html",
+   "typing.back.html"
+  ],
+  "(AnkiVN) Cloze": [
+   "cloze.front.html",
+   "cloze.back.html"
+  ]
+ },
+ "templateName": "Cloze"
+}

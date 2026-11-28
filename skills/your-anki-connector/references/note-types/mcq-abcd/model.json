@@ -1,0 +1,29 @@
+{
+ "modelName": "(TheFreeKorean) TEMPLATE TOPIK TEST 💯",
+ "inOrderFields": [
+  "id",
+  "topik",
+  "test",
+  "format_type",
+  "question_type",
+  "question_form",
+  "question_instruction",
+  "question",
+  "question_image",
+  "question_audio",
+  "correct",
+  "answer_a",
+  "answer_b",
+  "answer_c",
+  "answer_d",
+  "explain",
+  "tag_1",
+  "tag_2",
+  "tag_3",
+  "tag_4"
+ ],
+ "isCloze": false,
+ "cards": [
+  "Card 1"
+ ]
+}
