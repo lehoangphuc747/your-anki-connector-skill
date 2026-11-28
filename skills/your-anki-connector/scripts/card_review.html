@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card review</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--accent:#0071e3;--warn:#b25000;--off:#f0f0f2;--cz:#0071e3;--czbg:#e8f1fd}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#98989d;--line:#38383a;--accent:#2997ff;--warn:#ff9f0a;--off:#111;--cz:#64b5ff;--czbg:#0b2a4a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:17px;margin:0 auto 0 0}
+.stat{color:var(--mute);font-size:13px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 8px;max-width:60vw}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 16px;padding:14px 16px}
+.note.dropped{opacity:.45}
+.note.changed{border-color:var(--accent)}
+.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+.num{font-weight:700}
+.badge{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.badge.ch{color:var(--accent);border-color:var(--accent)}
+.top label{display:flex;gap:6px;align-items:center}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.f{margin:0 0 8px}
+.f span{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.f input,.f textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 8px}
+.f textarea{resize:vertical;min-height:38px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.prev h3{font-size:12px;color:var(--mute);margin:0 0 6px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.tabs button{padding:3px 10px;font-size:13px}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+iframe{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--off);min-height:120px}
+.hint{color:var(--mute);font-size:13px;margin:0 0 12px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Card review</h1>
+  <span class="stat" id="stat"></span>
+  <select id="deck" aria-label="Deck"></select>
+  <button id="save" class="primary" type="button"></button>
+</header>
+<main>
+  <p class="hint" id="help"></p>
+  <div id="list"></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script id="data" type="application/json">/*__DATA__*/null</script>
+<script>
+(function () {
+  'use strict';
+  var T = {
+    en: {save: 'Save', help: 'Read every note. Edit any field, deck or tags; untick "Keep" to drop a note. The preview shows each card as it will be asked (front) and answered (back). When done, press Save and give the saved file (cards-reviewed.json) back to your AI agent.',
+         keep: 'Keep', dup: 'Duplicate', deck: 'Deck', tags: 'Tags (space separated)', front: 'Front', back: 'Back', card: 'Card', all: 'All decks',
+         changed: 'edited', kept: 'kept', of: 'of', saved: 'Saved', unsaved: 'Unsaved changes are kept in this browser until you save.', fields: 'Fields', preview: 'Preview'},
+    vi: {save: 'Lưu', help: 'Đọc hết từng note. Sửa field, deck hay tag tuỳ ý; bỏ tick "Giữ" để loại một note. Khung xem trước hiện mỗi thẻ đúng lúc hỏi (mặt trước) và lúc trả lời (mặt sau). Xong thì bấm Lưu và đưa file đã lưu (cards-reviewed.json) lại cho AI agent.',
+         keep: 'Giữ', dup: 'Nhân bản', deck: 'Deck', tags: 'Tag (cách nhau bằng dấu cách)', front: 'Mặt trước', back: 'Mặt sau', card: 'Thẻ', all: 'Mọi deck',
+         changed: 'đã sửa', kept: 'giữ', of: '/', saved: 'Đã lưu', unsaved: 'Chỗ sửa chưa lưu được giữ trong trình duyệt này cho tới khi bạn bấm Lưu.', fields: 'Field', preview: 'Xem trước'}
+  };
+  var L = T[(navigator.language || 'en').slice(0, 2) === 'vi' ? 'vi' : 'en'];
+  document.documentElement.lang = L === T.vi ? 'vi' : 'en';
+
+  var data = JSON.parse(document.getElementById('data').textContent || 'null') || {title: 'cards.json', notes: []};
+  var original = JSON.stringify(data.notes);
+  var orig = JSON.parse(original);
+  var KEY = 'cardReview:' + data.title + ':' + original.length;
+  var notes = data.notes;
+  try { var saved = localStorage.getItem(KEY); if (saved) notes = JSON.parse(saved); } catch (e) {}
+  notes.forEach(function (n, i) { if (n._id == null) n._id = i; });
+
+  var CLOZE = /\{\{c(\d+)::([\s\S]*?)(?:::([\s\S]*?))?\}\}/g;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function clozeField(n) { var k = Object.keys(n.fields); return k.filter(function (f) { return /\{\{c\d+::/.test(n.fields[f]); })[0]; }
+  function numbers(text) { var s = {}, m; CLOZE.lastIndex = 0; while ((m = CLOZE.exec(text))) s[+m[1]] = 1; return Object.keys(s).map(Number).sort(function (a, b) { return a - b; }); }
+  function renderCloze(text, n, back) {
+    return text.replace(CLOZE, function (_, num, body, hint) {
+      if (+num !== n) return body;
+      return back ? '<span class="cz">' + body + '</span>' : '<span class="cz">[' + (hint ? esc(hint) : '...') + ']</span>';
+    });
+  }
+  // the card HTML is the user's own draft; it is shown in a sandboxed frame with scripts off
+  function frame(html) {
+    return '<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:14px 16px;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d1d1f;background:#fff}'
+      + '@media (prefers-color-scheme:dark){body{color:#f5f5f7;background:#1c1c1e}.cz{background:#0b2a4a!important;color:#64b5ff!important}.sec{border-color:#38383a!important}}'
+      + '.cz{color:#0071e3;background:#e8f1fd;border-radius:4px;padding:0 3px;font-weight:600}.sec{border-top:1px solid #d2d2d7;margin-top:12px;padding-top:8px}.lab{font-size:11px;color:#86868b;text-transform:uppercase;letter-spacing:.04em}img{max-width:100%}</style>'
+      + html;
+  }
+  function extras(n, skip) {
+    return Object.keys(n.fields).filter(function (f) { return f !== skip && String(n.fields[f]).trim(); }).map(function (f) {
+      return '<div class="sec"><div class="lab">' + esc(f) + '</div>' + n.fields[f] + '</div>';
+    }).join('');
+  }
+  function sides(n) {
+    var cf = clozeField(n), out = [];
+    if (cf) {
+      numbers(n.fields[cf]).forEach(function (k) {
+        out.push({label: 'c' + k, front: renderCloze(n.fields[cf], k, false), back: renderCloze(n.fields[cf], k, true) + extras(n, cf)});
+      });
+      return out;
+    }
+    var keys = Object.keys(n.fields), first = keys[0] || '';
+    return [{label: '1', front: n.fields[first] || '', back: (n.fields[first] || '') + extras(n, first)}];
+  }
+
+  var list = document.getElementById('list'), deckSel = document.getElementById('deck');
+  function isChanged(n) {
+    var o = orig[n._id];
+    if (!o) return true;
+    return JSON.stringify([o.deckName, o.tags, o.fields, o.keep !== false]) !== JSON.stringify([n.deckName, n.tags, n.fields, n.keep !== false]);
+  }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch (e) {} stats(); }
+  function stats() {
+    var kept = notes.filter(function (n) { return n.keep !== false; }).length;
+    var ch = notes.filter(isChanged).length;
+    document.getElementById('stat').textContent = kept + ' ' + L.of + ' ' + notes.length + ' ' + L.kept + ' · ' + ch + ' ' + L.changed;
+  }
+  function fillDecks() {
+    var decks = []; notes.forEach(function (n) { if (decks.indexOf(n.deckName) < 0) decks.push(n.deckName); });
+    var cur = deckSel.value;
+    deckSel.replaceChildren(new Option(L.all, ''));
+    decks.sort().forEach(function (d) { deckSel.appendChild(new Option(d || '—', d)); });
+    deckSel.value = decks.indexOf(cur) >= 0 ? cur : '';
+  }
+  function input(label, value, onInput, area) {
+    var w = document.createElement('label'); w.className = 'f';
+    var s = document.createElement('span'); s.textContent = label;
+    var el = document.createElement(area ? 'textarea' : 'input');
+    el.value = value;
+    if (area) { el.rows = Math.min(10, Math.max(2, String(value).split('\n').length + Math.floor(String(value).length / 70))); }
+    el.addEventListener('input', function () { onInput(el.value); });
+    w.append(s, el); return w;
+  }
+  function noteView(n, idx) {
+    var box = document.createElement('section'); box.className = 'note';
+    box.setAttribute('aria-label', '#' + (idx + 1));
+    var top = document.createElement('div'); top.className = 'top';
+    var num = document.createElement('span'); num.className = 'num'; num.textContent = '#' + (idx + 1);
+    var model = document.createElement('span'); model.className = 'badge'; model.textContent = n.modelName || '?';
+    var chb = document.createElement('span'); chb.className = 'badge ch'; chb.textContent = L.changed;
+    var keep = document.createElement('label'); var kb = document.createElement('input'); kb.type = 'checkbox'; kb.checked = n.keep !== false;
+    keep.append(kb, document.createTextNode(L.keep));
+    var dup = document.createElement('button'); dup.type = 'button'; dup.textContent = L.dup;
+    top.append(num, model, chb, keep, dup);
+    var grid = document.createElement('div'); grid.className = 'grid';
+    var left = document.createElement('div'), right = document.createElement('div'); right.className = 'prev';
+    var h = document.createElement('h3'); h.textContent = L.preview;
+    var tabs = document.createElement('div'); tabs.className = 'tabs';
+    var fr = document.createElement('iframe'); fr.setAttribute('sandbox', 'allow-same-origin');  // no allow-scripts: card scripts never run; same-origin only lets us size it fr.title = L.preview;
+    right.append(h, tabs, fr);
+    var state = {card: 0, back: false};
+    function refresh() {
+      var s = sides(n); if (state.card >= s.length) state.card = 0;
+      tabs.replaceChildren();
+      s.forEach(function (c, i) {
+        [false, true].forEach(function (isBack) {
+          var b = document.createElement('button'); b.type = 'button';
+          b.textContent = (s.length > 1 ? c.label + ' · ' : '') + (isBack ? L.back : L.front);
+          b.setAttribute('aria-pressed', String(state.card === i && state.back === isBack));
+          b.onclick = function () { state.card = i; state.back = isBack; refresh(); };
+          tabs.appendChild(b);
+        });
+      });
+      var c = s[state.card] || {front: '', back: ''};
+      fr.srcdoc = frame(state.back ? c.back : c.front);
+      box.classList.toggle('dropped', n.keep === false);
+      var ch = isChanged(n); box.classList.toggle('changed', ch); chb.hidden = !ch;
+    }
+    fr.addEventListener('load', function () { try { fr.style.height = (fr.contentDocument.body.scrollHeight + 4) + 'px'; } catch (e) {} });
+    var t;
+    function edited() { clearTimeout(t); t = setTimeout(function () { refresh(); persist(); }, 200); }
+    left.appendChild(input(L.deck, n.deckName, function (v) { n.deckName = v; edited(); fillDecks(); }));
+    left.appendChild(input(L.tags, (n.tags || []).join(' '), function (v) { n.tags = v.split(/\s+/).filter(Boolean); edited(); }));
+    Object.keys(n.fields).forEach(function (f) {
+      left.appendChild(input(f, n.fields[f], function (v) { n.fields[f] = v; edited(); }, true));
+    });
+    kb.addEventListener('change', function () { n.keep = kb.checked; refresh(); persist(); });
+    dup.addEventListener('click', function () {
+      var copy = JSON.parse(JSON.stringify(n)); copy._id = 'new' + Date.now(); copy.keep = true;
+      notes.splice(notes.indexOf(n) + 1, 0, copy); persist(); draw();
+    });
+    grid.append(left, right); box.append(top, grid);
+    refresh();
+    return box;
+  }
+  function draw() {
+    var d = deckSel.value;
+    list.replaceChildren();
+    notes.forEach(function (n, i) { if (!d || n.deckName === d) list.appendChild(noteView(n, i)); });
+    stats();
+  }
+  function toast(msg) { var e = document.getElementById('toast'); e.textContent = msg; e.classList.add('on'); setTimeout(function () { e.classList.remove('on'); }, 2200); }
+  async function save() {
+    var out = {source: data.title, savedAt: new Date().toISOString(),
+               notes: notes.map(function (n) { var c = Object.assign({}, n); delete c._id; c.keep = n.keep !== false; return c; })};
+    var text = JSON.stringify(out, null, 2), name = 'cards-reviewed.json';
+    if (window.showSaveFilePicker) {
+      try {
+        var h = await window.showSaveFilePicker({suggestedName: name, types: [{description: 'JSON', accept: {'application/json': ['.json']}}]});
+        var w = await h.createWritable(); await w.write(text); await w.close(); toast(L.saved + ': ' + h.name); return;
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], {type: 'application/json'})); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); toast(L.saved + ': ' + name);
+  }
+  document.getElementById('title').textContent = data.title;
+  document.getElementById('save').textContent = L.save;
+  document.getElementById('help').textContent = L.help + ' ' + L.unsaved;
+  document.getElementById('save').addEventListener('click', save);
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); } });
+  deckSel.addEventListener('change', draw);
+  fillDecks(); draw();
+})();
+</script>
+</body>
+</html>

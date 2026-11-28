@@ -94,8 +94,8 @@ paragraph/section, not only the one-line quote) goes to `BigPicture` verbatim, w
 - **Passage sweep:** after writing a passage's cards, re-read the passage sentence by sentence; every testable
   sentence must be on a card (or under `## Cut` with a reason), and two-way facts get both directions.
 - Each note goes to its section's subdeck (`deckName` per note in `ankivnAddNotes`; missing decks are created).
-- **Review loop (SKILL.md *Review before adding*):** show every note (a table, or `cards-review.md` for big sets),
-  apply the user's edits, repeat until approved; only then add with `ankivnAddNotes` (`dryRun` first), put the source in `Link`, then run
+- **Review loop (SKILL.md *Review before adding*):** `scripts/card_review.py` page: the user edits and saves,
+  `--diff` shows the changes and writes `cards-approved.json`; only then add with `ankivnAddNotes` (`dryRun` first), put the source in `Link`, then run
   `ankivnLintNotes` on what was added.
 
 ## Step 4 — audit (someone who wrote none of it; nothing is edited)

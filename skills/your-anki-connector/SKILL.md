@@ -228,18 +228,24 @@ Vietnamese author learning Korean; adapt, never copy that context:
 
 ## Review before adding (always)
 
-Nothing goes into Anki until the user has seen **every** note and said yes. Not 3 samples: all of them.
+Nothing goes into Anki until the user has seen **every** note, edited what they want and said yes.
 
-1. **Show the full set** grouped by subdeck, each note with every field filled (Text/word, Back, BigPicture,
-   tags, deck). Up to ~30 notes: a table in the chat. More: write `<folder>/cards-review.md` (or `.html`), one
-   section per subdeck, numbered notes, and give the user the path; ask them to read it all.
-2. **Let the user change anything**: rewrite, merge, split, drop, move to another deck, change tags or tier.
-   Apply their edits to the draft, show the changed notes again, repeat until they approve.
-3. **Then** `ankivnAddNotes(..., dryRun: true)` and report what would be added / skipped as duplicates.
-4. **Only after an explicit yes**: add for real, then `ankivnLintNotes` on the new notes and report.
+1. Write the drafts to `<folder>/cards.json` (`{"notes": [{deckName, modelName, fields, tags}]}`, the shape of
+   `ankivnAddNotes`).
+2. Build the review page (needs only Python, works offline):
+   `python3 scripts/card_review.py <folder>/cards.json` → `<folder>/cards-review.html`. Give the user the path
+   (or open it for them). The page shows each note as cards (front with the blank, back with the answer,
+   `Back`/`BigPicture` below), every field editable, deck and tags editable, *Keep* to drop a note,
+   *Duplicate*; edits survive a reload; **Save** (or Ctrl/Cmd+S) writes `cards-reviewed.json`.
+   Very small sets (≤ 5 notes) may be shown as a table in the chat instead.
+3. When the user says they saved: `python3 scripts/card_review.py --diff cards.json cards-reviewed.json` prints
+   every change and writes `cards-approved.json` (kept notes only). Tell the user what changed and how many
+   notes will be added.
+4. `ankivnAddNotes(<cards-approved.json notes>, dryRun: true)` → report added / skipped duplicates.
+5. **Only after an explicit yes**: add for real, then `ankivnLintNotes` on the new notes and report.
 
-Editing notes already in Anki follows the same loop: show before → after for every note, then
-`ankivnUpdateNotes` with `dryRun` first.
+Editing notes already in Anki follows the same loop (put `id` in each note, show before → after, then
+`ankivnUpdateNotes` with `dryRun` first).
 
 ## Writing cloze cards (when the agent creates or rewrites notes)
 
