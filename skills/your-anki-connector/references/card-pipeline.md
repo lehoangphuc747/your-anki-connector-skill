@@ -66,6 +66,9 @@ Adrenaline | first-line drug in | anaphylaxis | Slide 4 | core (objective 2)
 - **Source precedence:** objectives > slides/book > notes > other books. When the course is wrong, the card face
   says what is true and the back says "the slide says …". Never ship both sides silently.
 - Your own knowledge **selects, structures and finds gaps**; every fact on a card must still come from a source.
+- **Subdecks:** group the rows into sections and give each a subdeck, written at the top of each section of
+  the plan (see *Deck structure* in SKILL.md): `Course::Unit/Chapter::Topic`, one subdeck per topic the
+  teacher taught as a block, so the user can study or review one topic at a time.
 - Copy `## Carried to handover` forward and add conflicts and cuts.
 
 ## Step 3 — cards
@@ -86,6 +89,7 @@ Then apply SKILL.md's card rules (cloze rules 1–11, note types, BigPicture). E
 - **1–3 cloze numbers per card, never 4** (lists that share one number are fine).
 - Suggested marks: `<b>` entity, `<u>` aspect/link (shown), `<i>` value. Tag rows `tier::core` / `tier::plus` so
   `core` can be studied first (`ankivnCreateFilteredDeck` with `tag:tier::core`).
+- Each note goes to its section's subdeck (`deckName` per note in `ankivnAddNotes`; missing decks are created).
 - Show the user 3 drafts, add with `ankivnAddNotes` (`dryRun` first), put the source in `Link`, then run
   `ankivnLintNotes` on what was added.
 

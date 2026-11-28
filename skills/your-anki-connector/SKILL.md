@@ -192,6 +192,24 @@ Write ✎ (ask first):
 or file name in the `Link` field (or `source=` of `ankivnImportCsv`) so every card can be traced back.
 **Confused pairs** from `ankivnConfusions` → add a contrast card ("A vs B: …") or use a pairing note type.
 
+## Deck structure: split into subdecks
+
+New cards never go into one flat deck. Build a tree the user can study one branch at a time:
+
+- **Shape:** `Subject::Book or Course::Unit/Chapter::Topic` — 2 to 4 levels, never deeper. Examples:
+  `English::IELTS Vocabulary::Unit 03::Environment`, `Tiếng Hàn::Tổng hợp Quyển 1::Bài 05::Ngữ pháp`,
+  `Y khoa::Sinh lý::Tim mạch::Điện thế hoạt động`, `TOPIK II::Đọc::Dạng 01`.
+- **Follow the source's own order and names** (book units, lecture numbers), with a zero-padded number so Anki
+  sorts it right: `Unit 03`, `Bài 05`, `01. Quốc gia`.
+- **Leaf size:** about 20–150 cards. Smaller → merge into the parent topic; bigger → split by sub-topic or by card
+  kind (`Từ vựng`, `Ngữ pháp`, `Đọc`). One subdeck per kind of skill when the user practises them differently.
+- **Tags mirror the tree** (`Subject::Unit_03::Environment` or the note type's `tag_1…tag_4`), so cards can still be
+  found and filtered (`tier::core`, weak topics) across decks.
+- **Existing cards:** moving them keeps their history (`ankivnMoveCards`, dryRun first), but it changes the user's
+  deck tree and daily limits per deck: show the planned tree, ask first, back up (`ankivnBackup`).
+- Parent decks can hold the shared limits; subdecks let the user study one topic, and `ankivnWeakTopics(by='deck')`
+  then shows the weak topic by name.
+
 ## Any language, any subject
 
 Everything below applies to every target language (English is the most common, also Korean, Japanese, Chinese,
