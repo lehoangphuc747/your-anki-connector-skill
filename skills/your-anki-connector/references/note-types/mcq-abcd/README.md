@@ -27,6 +27,6 @@ length), not obviously wrong; spread `correct` across A–D; take questions only
 
 ## Create it in another collection
 
-`modelNames` first; reuse it if present. Otherwise (writes, ask the user) stock `createModel` with `modelName` and
-`inOrderFields` from `model.json`, `css` = `style.css`, `isCloze: false`,
-`cardTemplates: [{"Name": "Card 1", "Front": <card.front.html>, "Back": <card.back.html>}]`, file text sent exactly.
+`modelNames` first; reuse an existing one. Otherwise (writes, ask the user):
+`ankivnCreateNotetype(newName, fromTemplate='mcq-abcd', dryRun=true)`, then again without dryRun
+(add-on ≥ 0.71). Older add-on: stock `createModel` with the files here, text sent exactly.

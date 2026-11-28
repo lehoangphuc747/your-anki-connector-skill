@@ -25,7 +25,6 @@ Also tag the note `tag_1::tag_2::tag_3::tag_4`. Leave unknown optional fields em
 
 ## Create it in another collection
 
-Check first: `modelNames` — if the name exists, reuse it, don't create a second copy. Otherwise (writes, ask the user)
-stock AnkiConnect `createModel` with `modelName`, `inOrderFields` from `model.json`, `css` = `style.css`,
-`isCloze: false`, `cardTemplates: [{"Name": "1_review_word", "Front": <front.html>, "Back": <back.html>}, {… 2_typing_word …}]`.
-Read the files and send their text exactly; build the JSON with a script, not by hand.
+`modelNames` first; reuse an existing one. Otherwise (writes, ask the user):
+`ankivnCreateNotetype(newName, fromTemplate='vocab-2026', dryRun=true)`, then again without dryRun
+(add-on ≥ 0.71). Older add-on: stock `createModel` with the files here, text sent exactly.

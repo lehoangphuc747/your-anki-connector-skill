@@ -2,7 +2,6 @@
 
 Regenerate: `curl -s 127.0.0.1:8766 -d '{"action":"ankivnActions","version":6}'`. ✎ = writes (ask the user first).
 Params: **bold** = required, `name=value` = default.
-
 - `ankivnActions()` — Describe every ankivn action: summary, params, returns, writes → `{name: {...}}`
 - ✎ `ankivnAddField(**notetype**, **field**, dryRun=false, allowFullSync=false)` — Add a field to a note type; schema change needs allowFullSync=true → `{added, fields}`
 - ✎ `ankivnAddNotes(**notes**, dryRun=false)` — Add many notes as one undo step (dryRun previews), skipping text that already exists → `{changed, unchanged, missing, notes}`
@@ -15,17 +14,21 @@ Params: **bold** = required, `name=value` = default.
 - ✎ `ankivnChangeNotetype(**noteIds**, **notetype**, dryRun=false, allowFullSync=false)` — Switch notes of ONE note type to another, fields mapped by name (schema change, needs allowFullSync=true) → `{changed, from, to, missing}`
 - ✎ `ankivnCheckDatabase()` — Run Anki's Check Database (fixes problems, rebuilds caches) → `{ok, report}`
 - ✎ `ankivnCheckMedia()` — Run Anki's Check Media (may rename badly named files) → `{unused, missing, missingMediaNotes, haveTrash}`
+- `ankivnConfusions(deck, days=90, windowMinutes=10, minCount=2, limit=20)` — Pairs of notes failed back to back (Again on both, within windowMinutes) — likely confused with each other → `[{notes, times, text}]`
 - `ankivnCounts(**decks**)` — Counts for the given deck names → `{name: {n, l, r, total}}`
 - ✎ `ankivnCreateFilteredDeck(**name**, **search**, limit=100, order="RANDOM", reschedule=true)` — Create a filtered deck from a search and fill it → `{deckId, cards}`
+- ✎ `ankivnCreateNotetype(**newName**, fromNotetype, fromTemplate, fields, templates, css="", isCloze=false, dryRun=false)` — Create a note type: copy fromNotetype, or a bundled fromTemplate (vocab-2026, mcq-abcd, cloze-typing, cloze), or fields+templates [{name, front, back}] → `{created, name, fields, templates}`
 - ✎ `ankivnDebugSyncAsk(peek=false)` — Open a fake full-sync question through Anki's own dialog (test only) → `{ask}`
 - `ankivnDeckLimits(**deck**)` — Per-deck daily limits (this deck / today only) and the preset's → `{newLimit, reviewLimit, …}`
 - `ankivnDeckList()` — Every deck with its new/learning/review counts in one request → `{decks: [{name, n, l, r, total}]}`
 - `ankivnDeckOptionsSimple(**deck**)` — The deck's preset and its everyday settings → `{fsrs, preset, presets, fields}`
 - ✎ `ankivnDeleteNotes(**noteIds**, dryRun=true, confirmCount)` — Delete notes with all their cards (undoable). Defaults to a preview; to delete pass dryRun=false AND confirmCount equal to the preview's count → `{deleted, missing}`
 - ✎ `ankivnEmptyCards(dryRun=true, keepNotes=true)` — Find (and with dryRun false delete) cards whose template renders empty → `{changed, notes, dryRun}`
+- `ankivnExamPlan(**deck**, **examDate**)` — Read-only plan to an exam date: new/day needed, review load per day until then, reviews falling after the exam (candidates for ankivnFsrsAdvance), suggestions → `{daysLeft, …, suggestions}`
 - ✎ `ankivnExport(**fileName**, kind="apkg", deck, noteIds, withScheduling=true, withMedia=true)` — Export a deck or notes to <profile>/ankivn_exports/fileName (kind apkg or notesCsv) → `{path, count}`
 - ✎ `ankivnExtendLimits(**deck**, new=0, rev=0)` — Extra cards for today only, this deck only (negative takes back) → `{new, rev}`
 - `ankivnExtendStatus(**deck**)` — How many extra new/review cards were added today → `{new, rev}`
+- ✎ `ankivnFillField(**field**, query, noteIds, value, pattern, start=1, copyFrom, tagLevel, onlyEmpty=true, dryRun=false)` — Fill one field on many notes (oldest first) from value, pattern ('THTH-01-{n:05}'), copyFrom another field, or tagLevel (Nth part of the first tag); snapshot + one undo step → `{changed, unchanged, missing, examples, snapshotId}`
 - ✎ `ankivnFilteredDeck(**deck**, **action**)` — Rebuild or empty a filtered deck (cards return home) → `{deckId, cards}`
 - `ankivnFindDuplicates(**field**, query="", limit=100)` — Notes whose `field` has the same text, grouped → `{total, groups: [{text, noteIds}]}`
 - ✎ `ankivnForgetCards(**cardIds**, restorePosition=true, resetCounts=false, dryRun=false)` — Turn cards back into new cards ("Forget") as one undo step → `{changed, missing}`
@@ -48,7 +51,10 @@ Params: **bold** = required, `name=value` = default.
 - `ankivnFsrsStatus()` — FSRS on/off, per-preset retention and Hard misuse rates → `{fsrs, daysSinceOptimize, presets}`
 - `ankivnFsrsSteps(**presetId**)` — Learning steps suggested from the user's own history, slow → `{learnSteps, relearnSteps, current, enough}`
 - `ankivnFsrsWorkload(**presetId**)` — Review cost per desired retention for one preset (slow, ~2 s) → `{costs: [{retention, perDay, seconds}]}`
+- ✎ `ankivnImportCsv(**notetype**, **deck**, **mapping**, text, fileName, header=true, delimiter, tags, source, dryRun=false)` — Add notes from CSV/TSV text or ankivn_exports/fileName; mapping {column name or index: field, or '__tags__'}; source goes to a Link field; duplicates skipped, one undo step (via ankivnAddNotes) → `{changed, unchanged, notes, delimiter}`
 - ✎ `ankivnImportPackage(**fileName**, withScheduling=true)` — Import an .apkg from <profile>/ankivn_exports/ after an automatic backup; not undoable → `{backup, notes}`
+- `ankivnLintNotes(query, noteIds, limit=200, maxWords=6, maxClozes=10)` — Check notes against the card-writing rules (long or open clozes, too many clozes, list on one cloze, bad A-D questions) → `{checked, withIssues, notes:[{id, issues}]}`
+- ✎ `ankivnMergeDuplicates(**groups**, dryRun=false)` — Merge each group of duplicate notes (same note type) into the one whose cards have the most reviews: tags joined, its empty fields filled, the others deleted; snapshot + one undo step → `{merged:[{keep, removed}], missing}`
 - ✎ `ankivnMoveCards(**cardIds**, **deck**, dryRun=false)` — Move cards to another (existing, non-filtered) deck as one undo step → `{changed, unchanged, missing}`
 - ✎ `ankivnNextCard(deck)` — Show the next card through Anki's scheduler (keeps the current card) → `{card, next, counts}`
 - `ankivnNotesSlim(query, noteIds, fields, offset=0, limit=50, maxChars=300, cursor)` — Compact notes for an LLM: plain text fields, no HTML; pass cursor=0 then nextCursor to page by note id → `{total, offset, notes, nextCursor}`
@@ -69,6 +75,7 @@ Params: **bold** = required, `name=value` = default.
 - ✎ `ankivnRepositionCards(**cardIds**, **start**, step=1, randomize=false, shift=false, dryRun=false)` — Move NEW cards to queue position `start` (optionally shifting the rest) → `{changed, missing}`
 - ✎ `ankivnRestart()` — Restart Anki without syncing → `{restarting}`
 - ✎ `ankivnRestoreMediaTrash()` — Restore every file in Anki's media trash → `{restored: true}`
+- ✎ `ankivnRestoreSnapshot(**snapshotId**, dryRun=false)` — Put back the fields/tags (re-adding deleted notes, without history) or note type templates of a snapshot → `{restored, readded, notetype, snapshotId}`
 - `ankivnRetentionTrend(weeks=12)` — True retention by week (review answers only, young < 21 days ≤ mature), oldest first → `{weeks: [{start, young: [pass, fail], mature: [pass, fail]}]}`
 - `ankivnRevlog(cardIds, noteIds, deck, sinceDays, limit=1000)` — Review history, newest first, with readable field names → `{rows}`
 - ✎ `ankivnSaveDeckOptionsSimple(**deck**, fields, mode="edit")` — Edit the deck's preset (`edit`), clone it (`clone`) or assign `{assign: id}` → `{…}`
@@ -77,17 +84,25 @@ Params: **bold** = required, `name=value` = default.
 - ✎ `ankivnSetFlag(**cardIds**, **flag**, dryRun=false)` — Set the coloured flag on cards (0 = none) as one undo step (dryRun previews) → `{changed, unchanged, missing}`
 - ✎ `ankivnSetPreferences(**fields**)` — Change Anki Preferences by key (see ankivnPreferences) → `{changed, restartNeeded, values}`
 - ✎ `ankivnSetRollover(**hours**)` — Set "next day starts at" 0–23 → `{hours}`
+- `ankivnSnapshots()` — List restore points written before note/template writes, newest first → `[{id, label, time, notes, notetype}]`
+- ✎ `ankivnSplitNote(**noteId**, **groups**, dryRun=false)` — Split a cloze note: the note keeps the first group of cloze numbers (and their history), each other group becomes a new note (renumbered c1…), same fields/tags/deck; one undo step → `{original, created, emptyCardsHint}`
 - `ankivnStats(deck)` — Summary statistics, per-day reviews and today's Anki day → `{…, revDays, today}`
 - `ankivnStatsCharts(deck)` — Reviews and added cards by day, answer buttons, intervals, difficulty/stability or ease, 1-year forecast → `{reviews, added, buttons, intervals, ...}`
 - `ankivnStatsFsrs(deck)` — FSRS memory stats from Anki's own graphs: retrievability histogram and true retention table → `{retrievability, average, trueRetention}`
 - `ankivnStatsMore(deck)` — 31-day forecast, 30-day true retention, study hours, top-20 leeches → `{forecast, retentionDays, hours, leeches}`
+- ✎ `ankivnStoreMedia(**fileName**, data, url, toWebp=true, dryRun=false)` — Save an image/audio (base64 data or http(s) url, max 20 MB) to the media folder; png/jpg/bmp become webp when smaller; same name → `Anki renames → {fileName, html, bytes}`
 - `ankivnStudyInfo()` — Capability flags, profile state, unsynced marker, media URLs → `{fastReview, profileOpen, …}`
+- `ankivnStudyReport(period="week", deck)` — This week/month vs the previous one: reviews, minutes, true retention, new cards, days studied, streak, per top-level deck → `{period, current, previous, streak, decks}`
 - ✎ `ankivnSuspend(**cardIds**, suspend=true, dryRun=false)` — Suspend (or unsuspend) cards as one undo step (dryRun previews) → `{changed, unchanged, missing}`
 - ✎ `ankivnSync()` — Sync with AnkiWeb once, in the background, like Anki's Sync button → `{started}`
 - ✎ `ankivnSyncAnswer(**id**, **index**)` — Answer Anki's own full-sync question by button index → `{answered}`
 - `ankivnSyncStatus()` — Whether a sync is running right now → `{syncing}`
+- `ankivnTimeToFinish(**deck**, examDate)` — Days to see every new card at the deck's current new/day, and the new/day needed to finish by examDate (YYYY-MM-DD) → `{newCards, newPerDay, daysToFinish, daysLeft, neededPerDay, onTrack}`
 - ✎ `ankivnTrashMedia(**fileNames**, dryRun=false)` — Move media files to Anki's trash (recoverable with ankivnRestoreMediaTrash) → `{trashed, missing}`
+- ✎ `ankivnTts(**text**, lang="en", voice, fileName, dryRun=false)` — Speak text with the OS speech engine (macOS say, Windows SAPI, Linux espeak-ng), offline, into the media folder → `{fileName, sound}`
 - ✎ `ankivnUndo()` — Undo the last Anki operation → `its name, or null when there is nothing to undo`
 - `ankivnUndoStatus()` — Names of the undo and redo steps available now → `{undo, redo}`
 - ✎ `ankivnUpdateNotes(**notes**, dryRun=false)` — Change fields and/or replace tags of many notes as one undo step (dryRun previews) → `{changed, unchanged, missing, notes}`
+- ✎ `ankivnUpdateTemplates(**notetype**, templates, css, dryRun=false)` — Replace card templates {name: {front, back}} and/or CSS of a note type; saves a snapshot first (ankivnRestoreSnapshot undoes it) → `{changed, css, snapshotId}`
 - `ankivnWaitChanges(since, timeout=25)` — Long-poll: return when the collection changes, or after `timeout` → `{seq, syncing, ask, unsynced}`
+- `ankivnWeakTopics(deck, days=30, by="deck", level, minReviews=10, limit=10)` — Topics (subdeck or hierarchical tag, cut at `level` parts) with the highest Again rate on reviews → `[{topic, reviews, again, failRate}]`

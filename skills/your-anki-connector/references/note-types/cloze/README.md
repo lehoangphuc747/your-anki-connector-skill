@@ -17,8 +17,8 @@ Both by Admin Phúc, cloze kind, same fields and CSS (`style.css`), one template
 | `Link` | source URL; the back makes it clickable |
 | `BigPicture` | 1–3 sentences placing the fact in the whole topic (SKILL.md rule 10) |
 
-## Create them in another collection
+## Create it in another collection
 
-`modelNames` first; reuse existing ones. Otherwise (writes, ask the user) stock `createModel` once per note type:
-`modelName`, `inOrderFields` = `fields` from `model.json`, `css` = `style.css`, `isCloze: true`,
-`cardTemplates: [{"Name": "Cloze", "Front": <front.html>, "Back": <back.html>}]`, file text sent exactly.
+`modelNames` first; reuse an existing one. Otherwise (writes, ask the user):
+`ankivnCreateNotetype(newName, fromTemplate='cloze' / 'cloze-typing', dryRun=true)`, then again without dryRun
+(add-on ≥ 0.71). Older add-on: stock `createModel` with the files here, text sent exactly.

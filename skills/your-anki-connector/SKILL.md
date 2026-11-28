@@ -22,7 +22,7 @@ description: Talk to the user's running Anki through the "Your Anki Connector" a
    Arch: `sudo pacman -S python`). Installing software changes the machine: tell the user the command and get a
    yes first.
 
-**Full reference:** `references/actions.md` lists all 88 `ankivn*` actions with every parameter, default and return
+**Full reference:** `references/actions.md` lists all 104 `ankivn*` actions with every parameter, default and return
 shape. Read it before calling an action you have not used yet, instead of guessing parameters.
 
 **Not stock AnkiConnect.** This is the fork "Your Anki Connector" (port 8766, add-on `your_anki_connector`). Do not use
@@ -85,6 +85,9 @@ Every failed call keeps the human `error` text and adds two machine-readable fie
 2. Read first: `ankivnNotesSlim` / `ankivnRenderCards` / `ankivnRevlog`, and `dryRun: true` — every batch write below takes it (changed then means *would change*). Send a top-level `idempotencyKey` (any string) with a write: a retry with the same key returns the first result (`replayed: true`) instead of writing twice; the same key with different params is `badParams`. Keys are remembered for the last 500 writes, in memory only.
 3. Ask the user, then write (one call, one undo step).
 4. `ankivnUndoStatus()` → if the result is wrong, `ankivnUndo()`.
+   Note/template writes of 0.71 (`ankivnFillField`, `ankivnSplitNote`, `ankivnMergeDuplicates`,
+   `ankivnUpdateTemplates`) also save a JSON restore point first: `ankivnSnapshots()` lists them,
+   `ankivnRestoreSnapshot(id)` puts them back (works even where Anki has no undo, e.g. templates).
 5. Check `missing` in the reply: ids that were not in the collection and were skipped.
 
 ## Actions
@@ -170,6 +173,24 @@ Write ✎ (ask first):
 | `ankivnSync()` | sync with AnkiWeb (real) |
 | `ankivnRestart()` | restart Anki (no sync on the way) |
 
+
+## Agent toolbox (add-on ≥ 0.71)
+
+| Need | Action |
+|---|---|
+| a note type from the bundled templates, or a copy | ✎ `ankivnCreateNotetype(newName, fromTemplate='vocab-2026'\|'cloze'\|'cloze-typing'\|'mcq-abcd')` / `fromNotetype` |
+| change templates/CSS safely | ✎ `ankivnUpdateTemplates(notetype, {name: {front, back}}, css)` (snapshot first) |
+| rename a note type | ✎ `ankivnRenameNotetype(notetype, newName)` |
+| check card quality | `ankivnLintNotes(query)` — run it on your own drafts after adding, and on old decks |
+| images / audio | ✎ `ankivnStoreMedia(fileName, url\|data)` → `<img>` / `[sound:]`; ✎ `ankivnTts(text, lang)` offline voice |
+| import a table | ✎ `ankivnImportCsv(notetype, deck, mapping, text\|fileName, source=url)` |
+| fix notes in bulk | ✎ `ankivnFillField`, ✎ `ankivnSplitNote`, ✎ `ankivnMergeDuplicates` (after `ankivnFindDuplicates`) |
+| what to review | `ankivnWeakTopics(deck, by='deck'\|'tag', level)`, `ankivnConfusions(deck)` |
+| progress | `ankivnStudyReport('week'\|'month')`, `ankivnTimeToFinish(deck, examDate)`, `ankivnExamPlan(deck, examDate)` |
+
+**From PDFs and web pages:** read the source yourself (your own file/web tools), make notes from it, and put the URL
+or file name in the `Link` field (or `source=` of `ankivnImportCsv`) so every card can be traced back.
+**Confused pairs** from `ankivnConfusions` → add a contrast card ("A vs B: …") or use a pairing note type.
 
 ## Any language, any subject
 
