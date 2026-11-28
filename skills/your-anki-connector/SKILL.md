@@ -1,0 +1,200 @@
+---
+name: your-anki-connector
+description: Talk to the user's running Anki through the "Your Anki Connector" add-on (an AnkiConnect fork on 127.0.0.1:8766) — read decks, counts, statistics, notes and review history, edit many notes/tags in one undo step, back up the collection, study cards with Anki's own scheduler, change per-deck limits and deck options, sync. Use when an agent needs data from or actions in the user's Anki collection and this add-on is installed.
+---
+
+# Your Anki Connector
+
+**Not stock AnkiConnect.** This is the fork "Your Anki Connector" (port 8766, add-on `your_anki_connector`). Do not use
+AnkiConnect habits from memory: prefer the `ankivn*` actions below (batch + one undo step, slim reads, `dryRun`);
+the stock actions it still accepts are only a fallback for reads.
+
+An AnkiConnect fork. Every AnkiConnect v6 action still works, plus the `ankivn*` actions below.
+It is the backend of the browser extension "Your Anki on Chrome", but any program can call it.
+
+## Setup (once, done by the user)
+
+1. Anki desktop → **Tools › Add-ons › Get Add-ons…** → code **`345934930`** → restart Anki
+   (page: https://ankiweb.net/shared/info/345934930).
+2. Optional: register the MCP server (last section) so the actions show up as tools.
+
+If `127.0.0.1:8766` refuses the connection, Anki is closed or the add-on is missing: tell the user the two steps
+above. Stock AnkiConnect (port 8765) has none of the `ankivn*` actions.
+
+## Connecting
+
+- `POST http://127.0.0.1:8766` (port = `webBindPort` in the add-on config), JSON body
+  `{"action": "<name>", "version": 6, "params": {...}}` → `{"result": …, "error": null|"…"}`.
+  Shell: `curl -s 127.0.0.1:8766 -d '{"action":"ankivnStudyInfo","version":6}'`; PowerShell:
+  `Invoke-RestMethod http://127.0.0.1:8766 -Method Post -Body '{"action":"ankivnStudyInfo","version":6}'`.
+- If `apiKey` is set in the config, add `"key": "<apiKey>"` to the body.
+- Anki desktop must be running **with a profile open**. Check first:
+  `{"action": "ankivnStudyInfo", "version": 6}` → capability flags (`fastReview`, `fsrsAssistant`, `agentTools`, …)
+  and `profileOpen: 1`. An error with `"code": "noCollection"` means Anki is on the profile picker: wait and retry.
+- Installed from AnkiWeb the folder is `addons21/345934930/`; installed by hand it is `addons21/your_anki_connector/`.
+  Never run both (they fight over the port).
+- `{"action": "ankivnActions", "version": 6}` lists every `ankivn*` action with its parameters,
+  what it returns, and `writes: true|false` — read that list instead of guessing.
+
+## Errors
+
+Every failed call keeps the human `error` text and adds two machine-readable fields:
+
+| Field | Meaning |
+|---|---|
+| `code` | `noCollection` (Anki has no profile open — **retry**), `busy` (collection locked / syncing — **retry**), `badParams` (wrong type or value — fix the call), `notFound` (unknown id, deck or name), `unknown` |
+| `retryable` | `true` for `noCollection` and `busy`, `false` otherwise |
+
+## Rules (read before writing anything)
+
+1. **Ask the user before any action that writes** (marked ✎ below), and say what will change.
+   Prefer the matching preview/read action first and show its numbers.
+2. **Never send empty or made-up probe requests** to see what an action does. A malformed request to the page
+   RPCs once made Anki drop its collection. Read this file or the source (`__init__.py`, comments `# ankivn:`) instead.
+3. `sync` / `ankivnSync` sync **for real** with AnkiWeb. Use `version` or `ankivnStudyInfo` to check the add-on is alive.
+4. The add-on keeps **one** "current study card". Do not call `ankivnNextCard` while the user is studying (in the
+   extension or on another device through sync) — their next answer then fails with `stale card`.
+5. Scheduling is always Anki's. Never compute intervals yourself or write `due`/`ivl` with raw SQL.
+6. Undo: most writes create one undo step; `ankivnUndo` reverts the last one (returns its name).
+
+## Safe order for a bulk change
+
+1. `ankivnBackup()` — ✎ creates a `.colpkg` in the profile's `backups` folder. **Do this before any large bulk write.**
+2. Read first: `ankivnNotesSlim` / `ankivnRenderCards` / `ankivnRevlog`, and `dryRun: true` — every batch write below takes it (changed then means *would change*). Send a top-level `idempotencyKey` (any string) with a write: a retry with the same key returns the first result (`replayed: true`) instead of writing twice; the same key with different params is `badParams`. Keys are remembered for the last 500 writes, in memory only.
+3. Ask the user, then write (one call, one undo step).
+4. `ankivnUndoStatus()` → if the result is wrong, `ankivnUndo()`.
+5. Check `missing` in the reply: ids that were not in the collection and were skipped.
+
+## Actions
+
+Read only (safe):
+
+| Action | Returns |
+|---|---|
+| `ankivnActions()` | every action with `summary`, `params`, `returns`, `writes` |
+| `ankivnStudyInfo()` | capability flags, `profileOpen`, `rolloverHour`, `unsynced`, media URL |
+| `ankivnDeckList()` | every deck with `n` new / `l` learning / `r` review counts (one request) |
+| `ankivnCounts(decks)` | counts for the given deck names |
+| `ankivnStats(deck=null)` | summary statistics, `revDays` (per-day reviews), `today` (Anki day, rollover aware) |
+| `ankivnStatsMore(deck=null)` | 31-day forecast, 30-day true retention, study hours, top-20 leeches |
+| `ankivnExtendStatus(deck)` | how many extra new/review cards were added today |
+| `ankivnDeckLimits(deck)` | per-deck daily limits (this deck / today only) and the preset's |
+| `ankivnDeckOptionsSimple(deck)` | the deck's preset and its 11 everyday settings |
+| `ankivnFsrsStatus()` | FSRS on/off, per-preset retention, true retention, Hard misuse rates |
+| `ankivnFsrsWorkload(presetId)` | review cost per desired retention (slow: ~1–2 s) |
+| `ankivnFsrsSteps(presetId)` | learning steps suggested from the user's own history |
+| `ankivnCardMemory(cardId)` | FSRS stability, difficulty, retrievability of one card |
+| `ankivnFsrsPostponePreview(deck)` / `ankivnFsrsAdvancePreview(deck)` | cards eligible + how many are "safe" |
+| `ankivnFsrsBreakPreview(deck, breakDays, spreadDays)` | per-day load before/after a planned break |
+| `ankivnFsrsFlattenPreview(deck, maxPerDay, days=30)` | per-day review load (next `days` days) before/after Flatten at `maxPerDay`; `days` is only the chart width |
+| `ankivnFsrsReschedulePreview(deck)` | how many review cards Reschedule would move + per-day load before/after (**slow**: ~1 min on 60k cards) |
+| `ankivnFsrsDispersePreview(deck)` | how many sibling cards Disperse would move (**slow**: ~40 s on 60k cards) |
+| `ankivnNotesSlim(query, noteIds, fields, offset, limit, maxChars)` | compact notes for an LLM: plain-text fields, no HTML; `[sound:…]` → `[âm thanh]`, `<img>` → `[ảnh: tên]`, text cut at `maxChars`; `limit` ≤ 500 (`total` counts all matches); `cursor=0` then each `nextCursor` pages by note id |
+| `ankivnRenderCards(cardIds, format='text'\|'html')` | question/answer exactly as Anki renders them |
+| `ankivnRevlog(cardIds, noteIds, deck, sinceDays, limit)` | review history, newest first: `time`, `cardId`, `ease`, `type` (`learn`/`review`/`relearn`/`cram`/`reschedule`), `interval` (days; negative = seconds), `ms` |
+| `ankivnUndoStatus()` | names of the undo and redo steps available now |
+| `ankivnWaitChanges(since, timeout=25)` | long-poll: returns when the collection changes |
+| `ankivnSyncStatus()` | whether a sync is running |
+
+Write ✎ (ask first):
+
+| Action | Does |
+|---|---|
+| `ankivnBackup()` | create a `.colpkg` backup now, return its path |
+| `ankivnAddNotes(notes)` | add many notes as **one** undo step; text that already exists is skipped (`unchanged`) and errors come back per note (`[{index, id, error}]`) |
+| `ankivnUpdateNotes(notes=[{id, fields, tags}])` | change fields and/or replace the whole tag list, one undo step; an unknown field is an error for that note only |
+| `ankivnAddTags(noteIds, tags)` / `ankivnRemoveTags(noteIds, tags)` | bulk tags, one undo step |
+| `ankivnRenameTag(old, new)` | rename a tag and its `old::*` subtree |
+| `ankivnReplaceInField(noteIds, field, find, replace, regex, matchCase, dryRun)` | replace inside **one** field, returns up to 3 before/after examples; `dryRun: true` writes nothing |
+| `ankivnSetFlag(cardIds, flag)` | coloured flag 0–7 (0 = none) |
+| `ankivnSuspend(cardIds, suspend=true, dryRun)` | suspend or unsuspend cards |
+| `ankivnCardsSlim(query, sort, descending, cursor, limit)` | cards with state, `dueInDays`, interval, ease, reps, lapses, flag; `sort` = due/interval/lapses/reps/ease/added/modified; page with `nextCursor` (keyset, stable when cards change) |
+| `ankivnFindDuplicates(field, query, limit)` | notes sharing the same text in `field`, grouped |
+| `ankivnEmptyCards(dryRun=true, keepNotes=true)` | list (default) or delete cards whose template renders empty; a note never loses its last card with `keepNotes` |
+| `ankivnCreateFilteredDeck(name, search, limit, order, reschedule)` / `ankivnFilteredDeck(deck, action)` | create and fill a filtered deck (`order` = Anki's name, e.g. `RANDOM`, `DUE`, `LAPSES`); rebuild or empty one |
+| `ankivnSetDue(cardIds, days, dryRun)` | due in `"0"`, `"3"`, `"3-7"`; `"3!"` also resets the interval |
+| `ankivnForgetCards(cardIds, restorePosition, resetCounts, dryRun)` | back to new cards |
+| `ankivnRepositionCards(cardIds, start, step, randomize, shift, dryRun)` | move new cards in the new queue |
+| `ankivnMoveCards(cardIds, deck, dryRun)` | move cards to another deck (not a filtered one) |
+| `ankivnBury(cardIds, bury, dryRun)` | bury / unbury cards (one undo step) |
+| `ankivnDeleteNotes(noteIds, dryRun=true, confirmCount)` | delete notes + cards, undoable; preview by default, to delete pass `dryRun=false` and `confirmCount` = the preview count |
+| `ankivnCheckMedia()` | Anki's Check Media: unused and missing files (may rename bad names) |
+| `ankivnTrashMedia(fileNames, dryRun)` / `ankivnRestoreMediaTrash()` | move media to Anki's trash / bring it all back |
+| `ankivnNotetypeInfo(notetype)` | fields, templates, CSS, note count of a note type |
+| `ankivnAddField(notetype, field, dryRun, allowFullSync)` | add a field; schema change, next AnkiWeb sync is a full upload, so ask the user and pass `allowFullSync=true` |
+| `ankivnRenameField(notetype, field, newName, dryRun)` | rename a field (templates follow, no full sync) |
+| `ankivnChangeNotetype(noteIds, notetype, dryRun, allowFullSync)` | switch notes of one note type to another, fields mapped by name; same full-sync rule |
+| `ankivnExport(fileName, kind, deck/noteIds)` | write `.apkg` or notes CSV into `<profile>/ankivn_exports/` only |
+| `ankivnImportPackage(fileName)` | import an `.apkg` from that folder; makes a backup first, **not undoable** |
+| `ankivnCheckDatabase()` | Anki's Check Database |
+| `ankivnQueryStats(query)` | counts by state, lapses, average interval, 5 hardest cards for a search |
+| `ankivnNextCard(deck)` / `ankivnAnswerCard(cardId, ease)` | study through Anki's scheduler (ease 1–4); records reviews |
+| `ankivnExtendLimits(deck, new, rev)` | today-only extra cards for one deck (negative = take back) |
+| `ankivnSetDeckLimits(deck, newLimit, reviewLimit, scope)` | per-deck daily limit, `scope` `deck` / `today` / `preset` |
+| `ankivnSaveDeckOptionsSimple(deck, fields, mode)` | edit the preset (`edit`), give the deck its own (`clone`), or `{"assign": id}` — shared presets affect every deck using them |
+| `ankivnFsrsOptimizeAll()` | Anki's "Optimize all presets" |
+| `ankivnFsrsPostpone(deck, count)` / `ankivnFsrsAdvance(deck, count)` | move review due dates later / earlier |
+| `ankivnFsrsBreak(deck, breakDays, spreadDays)` | spread the reviews of a break over the days after |
+| `ankivnFsrsReschedule(deck)` | FSRS Helper's Reschedule: re-time review cards from memory state + the preset's desired retention |
+| `ankivnFsrsDisperse(deck)` | FSRS Helper's Disperse siblings: spread sibling cards apart inside their fuzz range |
+| `ankivnFsrsFlatten(deck, maxPerDay)` | FSRS Helper's Flatten: no day above `maxPerDay` reviews; overdue and the most stable excess cards move to the first days with room |
+| `ankivnRenameDeck(deck, newName)` / `ankivnReparentDecks(decks, parent)` | rename / move decks |
+| `ankivnSetRollover(hours)` | "next day starts at" (0–23) |
+| `ankivnPreferences()` | all Anki Preferences (collection + profile + global) as flat keys, plus enum choices |
+| `ankivnSetPreferences(fields)` | change Preferences by key; validated first, `restartNeeded` lists keys that apply after an Anki restart |
+| `ankivnRemoveNotetype(name, force)` | delete one note type (schema change → next sync is a full sync) |
+| `ankivnUndo()` | undo the last Anki operation |
+| `ankivnSync()` | sync with AnkiWeb (real) |
+| `ankivnRestart()` | restart Anki (no sync on the way) |
+
+
+## Gotchas
+
+- `getDeckStats` (stock) needs `decks: [...]` explicitly; `cardReviews` matches the deck name exactly (not children).
+- Count due cards with the counts above, not `findCards("is:due")` (search also counts cards the limits hold back).
+- "Today" is the Anki day (`rolloverHour`, default 4), not the machine's date — use `ankivnStats.today`.
+- Card HTML from `ankivnNextCard` / `cardsInfo` has `[anki:play:q:0]` placeholders; the fork's card dump adds `av`
+  (the real audio list).
+
+Add-on: https://ankiweb.net/shared/info/345934930 (its source is the add-on folder itself; patches are marked
+`# ankivn:` in `__init__.py`).
+
+## Recipe: "too many reviews today"
+
+Flatten, Reschedule, Disperse, Postpone, Advance and Break are FSRS Helper's own algorithms (MIT), so results
+match that add-on. All need FSRS on (`FSRS is off` error otherwise). Each write is ONE undo step (Ctrl+Z in Anki).
+
+1. Look first: `ankivnFsrsStatus` (desired retention per preset — a preset at 0.97–0.99 multiplies the workload;
+   suggest 0.90 via `ankivnSaveDeckOptionsSimple`), `ankivnStatsMore` → `forecast` (cards due per day, day 0 = today).
+2. `ankivnFsrsPostponePreview` → `{due, safe}`. Postponing up to `safe` cards barely lowers recall; each card moves
+   later by ~5–10 % of its interval (not "to tomorrow").
+3. Still too many: `ankivnFsrsFlattenPreview(maxPerDay=N)` and show `perDayAfter`. Ask the user for N
+   (their usual daily reviews is a good default: average of `ankivnStats` → `revDays`).
+4. Write only after the user agrees, then re-read `forecast` to confirm.
+5. Warn: FSRS Helper's `auto_reschedule_after_sync` (if that add-on is installed) can undo a flatten on the next sync.
+
+## MCP server (for Claude Code, Codex, Cursor…)
+
+The add-on ships `mcp/anki_mcp.py` (stdio, standard library only). Its tools are generated from `ankivnActions`,
+so new actions appear automatically; `ankivn_safe_write` runs `dryRun` first and needs `confirm=true`. Register it
+with the absolute path of the add-on folder, e.g.
+
+    claude mcp add --scope user ankivn -- python3 "<Anki2>/addons21/345934930/mcp/anki_mcp.py"
+
+Other clients take the same command (`python3` + that path) in their own config:
+
+- Codex CLI: `codex mcp add ankivn -- python3 "<path>"`
+- Claude Desktop (`claude_desktop_config.json`), Cursor (`~/.cursor/mcp.json`), Windsurf
+  (`~/.codeium/windsurf/mcp_config.json`), Gemini CLI (`~/.gemini/settings.json`):
+
+      {"mcpServers": {"ankivn": {"command": "python3", "args": ["<path>"]}}}
+
+- OpenCode (`opencode.json`): `{"mcp": {"ankivn": {"type": "local", "command": ["python3", "<path>"]}}}`
+- VS Code Copilot (`.vscode/mcp.json`): `{"servers": {"ankivn": {"command": "python3", "args": ["<path>"]}}}`
+
+On Windows use `python` (or `py`) if `python3` is not on PATH, and escape backslashes in JSON. Cloud/web agents
+(ChatGPT web, claude.ai) cannot reach it: the server is local stdio and Anki listens on 127.0.0.1 only.
+
+(`your_anki_connector` instead of `345934930` for a hand install; `<Anki2>` is `%APPDATA%\Anki2` on Windows,
+`~/Library/Application Support/Anki2` on macOS, `~/.local/share/Anki2` on Linux). Env: `ANKIVN_URL`,
+`ANKIVN_MCP_READONLY=1` (hide every write tool), `ANKIVN_MCP_ALLOW` / `ANKIVN_MCP_DENY` (comma-separated names).
