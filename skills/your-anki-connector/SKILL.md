@@ -168,6 +168,23 @@ Write ✎ (ask first):
 | `ankivnRestart()` | restart Anki (no sync on the way) |
 
 
+## Designing card templates
+
+When the user asks to design or restyle cards and names no style, default to the Apple-like style in
+`references/design-apple/` (read `USAGE.md`, then `DESIGN.md`; Apache-2.0, see `NOTICE.md`). Adapt it to Anki:
+
+- Read first: `ankivnNotetypeInfo(notetype)` → fields, front/back templates, CSS. Keep every `{{Field}}`,
+  `{{FrontSide}}`, `{{cloze:…}}`, `{{type:…}}` and the template's own `<script>` working.
+- Tokens go in `:root` at the top of the note type CSS; dark mode under `.nightMode, .night_mode` (Anki's classes),
+  not only `prefers-color-scheme`. Style `.card` as the page.
+- No web fonts or CDN links (cards are offline, AnkiDroid/iOS too): use the system stack
+  `-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif`.
+- Mobile first: no fixed widths, readable at 360 px; one accent colour, lots of whitespace, thin chrome.
+- Write only after `ankivnBackup()` and the user's yes, with stock `updateModelTemplates` / `updateModelStyling`
+  (there is no `ankivn*` template writer). This changes every note of that type; templates are not undoable from
+  `ankivnUndo`, so keep the old CSS/templates in your reply or a file so the user can roll back.
+- Check with `ankivnRenderCards(cardIds, format="html")` on 2–3 cards (front + back, a cloze if any).
+
 ## Gotchas
 
 - `getDeckStats` (stock) needs `decks: [...]` explicitly; `cardReviews` matches the deck name exactly (not children).
