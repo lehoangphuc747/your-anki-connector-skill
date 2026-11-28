@@ -210,6 +210,10 @@ Vietnamese author learning Korean; adapt, never copy that context:
 
 ## Writing cloze cards (when the agent creates or rewrites notes)
 
+**Making cards from material (lecture, PDF, chapter, word list)?** Follow `references/card-pipeline.md` first:
+extract (facts + quotes + emphasis/exclusions) → organize (`ENTITY | ASPECT | VALUE | source | core/plus`, cuts with
+reasons — this is where high yield is decided) → cards → audit. The rules below are step 3.
+
 Community consensus from r/Anki, r/medicalschoolanki and the Anki forums (2026-11). Check each new cloze against it:
 
 1. **One correct answer per blank.** "X is caused by drugs such as {{c1::…}}" or "one risk factor is {{c1::…}}" has
