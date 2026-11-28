@@ -1,0 +1,29 @@
+{
+ "modelName": "(Anki) Template học từ vựng của Admin Phúc [2026]",
+ "inOrderFields": [
+  "id",
+  "word",
+  "meaning",
+  "pos",
+  "transliteration",
+  "explain",
+  "image",
+  "example",
+  "example_translated",
+  "collocation",
+  "synonym",
+  "antonym",
+  "audio_word",
+  "audio_meaning",
+  "audio_example",
+  "tag_1",
+  "tag_2",
+  "tag_3",
+  "tag_4"
+ ],
+ "isCloze": false,
+ "cards": [
+  "1_review_word",
+  "2_typing_word"
+ ]
+}

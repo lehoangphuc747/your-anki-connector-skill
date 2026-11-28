@@ -1,0 +1,1184 @@
+/**************************************
+  CẤU TRÚC CHUNG - APPLE MINIMALIST
+**************************************/
+:root {
+    --bg-app: #F5F5F7; /* Apple Canvas Parchment */
+    --bg-card: #FFFFFF;
+    --bg-block: #F5F5F7;
+    --bg-subtle: #F5F5F7;
+    --border-color: rgba(0, 0, 0, 0.08); /* Apple Whisper hairline */
+    --border-card: rgba(0, 0, 0, 0.08);
+
+    --text-main: #1D1D1F; /* Apple Ink */
+    --text-sub: #424245;
+    --text-muted: #86868B;
+    --text-light: #86868B;
+
+    --accent: #0066CC; /* Apple Action Blue */
+    --accent-bg: rgba(0, 102, 204, 0.08);
+    --accent-border: rgba(0, 102, 204, 0.18);
+    --accent-pink: #D81B60;
+
+    --success: #059669;
+    --success-bg: rgba(5, 150, 105, 0.08);
+    --success-border: rgba(5, 150, 105, 0.2);
+
+    --error: #EF4444;
+    --error-bg: rgba(239, 68, 68, 0.08);
+    --extra-color: #B45309;
+    --extra-bg: #FEF3C7;
+    --missed-color: #B45309;
+    --missed-bg: #FEF3C7;
+
+    --shadow-card: none; /* Apple uses zero shadows on chrome */
+    --shadow-sm: none;
+    /* Cỡ ảnh minh họa: đổi bằng menu cài đặt, xem khối html.img-* bên dưới */
+    --cue-max-h: min(28vh, 250px);
+    --thumb-size: 44px;
+    --radius: 22px;
+    --radius-card: 22px;
+    --radius-inner: 14px;
+    --radius-sm: 8px;
+}
+
+/* Chế độ tối (Dark Mode) - Chuẩn Apple OLED True Black */
+html.night-mode, body.nightMode, body.night-mode, .nightMode, .night_mode {
+    --bg-app: #000000; /* Apple True Black */
+    --bg-card: #1C1C1E; /* Apple System Gray 6 */
+    --bg-block: #2C2C2E;
+    --bg-subtle: #2C2C2E;
+    --border-color: rgba(255, 255, 255, 0.1);
+    --border-card: rgba(255, 255, 255, 0.1);
+
+    --text-main: #F5F5F7;
+    --text-sub: #D2D2D7;
+    --text-muted: #86868B;
+    --text-light: #86868B;
+
+    --accent: #2997FF; /* Apple Action Blue on Dark */
+    --accent-bg: rgba(41, 151, 255, 0.12);
+    --accent-border: rgba(41, 151, 255, 0.25);
+    --accent-pink: #F48FB1;
+
+    --success: #34D399;
+    --success-bg: rgba(52, 211, 153, 0.12);
+    --success-border: rgba(52, 211, 153, 0.25);
+
+    --error: #F87171;
+    --error-bg: rgba(248, 113, 113, 0.15);
+    --extra-color: #FCD34D;
+    --extra-bg: rgba(251, 191, 36, 0.15);
+    --missed-color: #FCD34D;
+    --missed-bg: rgba(251, 191, 36, 0.15);
+
+    --shadow-card: none;
+}
+
+body {
+    background: var(--bg-app); margin: 0; padding: 6px;
+    /* Chừa chỗ cho nút cài đặt fixed + vùng an toàn (home-indicator) trên AnkiMobile,
+       để footer/nút ChatGPT ở cuối thẻ không bao giờ bị nút cài đặt che khuất. */
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Apple SD Gothic Neo", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background 0.3s ease;
+}
+
+.card-container {
+    width: 100%;
+    max-width: 500px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 24px 22px;
+    margin: 10px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+    font-size: 16px;
+    color: var(--text-main);
+}
+
+.card-content { display: flex; flex-direction: column; gap: 4px; }
+
+/* --- TỪ VỰNG CHÍNH (HERO WORD) --- */
+.target-word-section {
+    text-align: center;
+    margin: 4px 0;
+    padding: 6px 0;
+    background: transparent;
+    border: none;
+}
+
+.target-word {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: clamp(1.75rem, 1.4rem + 1.8vw, 2.75rem);
+    font-weight: 600;
+    color: var(--text-main);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    text-align: center;
+    max-width: 100%;
+}
+
+/* --- META & WORD INFO --- */
+.meta-row, .word-info-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+    text-align: center;
+}
+.loaitu, .pos-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    padding: 3px 10px;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.ipa {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    padding: 3px 9px;
+    border-radius: 9999px;
+    letter-spacing: 0.01em;
+}
+
+/* --- PROMPT & MEANING --- */
+.prompt-section, .meaning-section {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.prompt-content, .main-meaning {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+    font-size: clamp(1.6rem, 1.3rem + 1.5vw, 2.2rem);
+    font-weight: 600;
+    color: var(--text-main);
+    letter-spacing: -0.018em;
+    line-height: 1.25;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    text-align: center;
+    max-width: 100%;
+}
+.giaithich, .sub-meaning {
+    margin-top: 8px;
+    font-size: 0.95rem;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--text-muted);
+    text-align: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+.ex-trans-cue {
+    margin-top: 6px;
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    font-style: normal;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    display: block;
+    text-align: center;
+}
+.giaithich-front-hint {
+    margin-top: 6px;
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 0.88rem;
+    color: var(--accent);
+}
+
+/* --- IMAGES --- */
+.image-cue-container { width: 100%; display: flex; justify-content: center; margin: 4px 0; }
+.image-cue-container .hinhanh { text-align: center; }
+/* max-height theo % chiều cao viewport (không cố định px) để ảnh minh họa
+   không chiếm quá nhiều màn hình trên các thiết bị có chiều cao nhỏ. */
+.image-cue-container img { max-height: var(--cue-max-h); max-width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); object-fit: contain; }
+.mini-thumb { width: var(--thumb-size); height: var(--thumb-size); border-radius: 50%; overflow: hidden; cursor: pointer; border: 2px solid var(--bg-block); transition: 0.2s; }
+/* Field {{image}} đôi khi có kèm chữ chú thích cạnh thẻ <img>. font-size: 0
+   khiến mọi text node con collapse về vô hình (không có chữ nào để hiện ra
+   chữ cả), trong khi <img> vẫn giữ nguyên width/height 100% vì kích thước
+   ảnh không phụ thuộc font-size — nhờ vậy khung tròn 44px luôn chỉ hiện
+   đúng ảnh, không bao giờ bị vỡ bố cục nửa ảnh nửa chữ. */
+.mini-thumb .hinhanh { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 0; }
+.mini-thumb .hinhanh .image-attribution { display: none !important; }
+.mini-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.mini-thumb:hover { transform: scale(1.1); border-color: var(--accent); }
+
+/* --- MODAL --- */
+.image-modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999;
+    justify-content: center; align-items: center; cursor: pointer; animation: fadeIn 0.2s ease;
+}
+.image-modal-overlay.active { display: flex; }
+.image-modal-overlay img { max-width: 90%; max-height: 90%; border-radius: 12px; animation: zoomIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* --- EXAMPLES --- */
+.example-box { background: var(--bg-block); padding: 16px; border-radius: 16px; text-align: center; }
+.ex-text { font-size: 1.1rem; margin-bottom: 6px; line-height: 1.5; color: var(--text-main); }
+.ex-text b, .ex-text strong { color: var(--accent); }
+.ex-trans { font-size: 0.95rem; color: var(--text-sub); font-style: italic; }
+
+/* --- EXPAND SECTION --- */
+details.expand { margin-top: 5px; }
+summary.expand-trigger { text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--text-light); cursor: pointer; padding: 10px; border-radius: 10px; list-style: none; }
+summary.expand-trigger::-webkit-details-marker { display: none; }
+summary.expand-trigger:hover { background: var(--bg-block); color: var(--text-main); }
+.expand-content { padding: 15px; background: var(--bg-block); border-radius: 12px; margin-top: 5px; display: grid; gap: 12px; }
+.row-info { display: flex; flex-direction: column; gap: 4px; border-bottom: 1px dashed rgba(0,0,0,0.05); padding-bottom: 10px; align-items: center; }
+.row-info:last-child { border-bottom: none; padding-bottom: 0; }
+.row-info .label { font-size: 0.75rem; text-transform: uppercase; color: var(--text-light); font-weight: 700; }
+.row-info .val { font-size: 1rem; font-weight: 500; color: var(--text-main); }
+.row-info.collocation .val { color: var(--accent); font-weight: 600; }
+
+/* --- CHATGPT BUTTON ---
+   Đây là hành động phụ/tùy chọn, không phải nội dung cần ghi nhớ khi ôn bài,
+   nên chủ động thu nhỏ để không cạnh tranh ưu tiên thị giác với Ví dụ/Mở rộng,
+   đồng thời rút ngắn chiều dài cuộn trên màn hình nhỏ. */
+.chatgpt-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 14px; margin: 8px auto;
+    background: linear-gradient(135deg, #10a37f 0%, #1a7f64 100%); color: white; font-size: 0.8rem; font-weight: 600;
+    text-decoration: none; border-radius: 10px; box-shadow: 0 2px 8px rgba(16, 163, 127, 0.3); transition: 0.25s;
+}
+.chatgpt-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16, 163, 127, 0.45); }
+.chatgpt-btn svg { width: 14px; height: 14px; fill: currentColor; }
+.chatgpt-container { display: flex; justify-content: center; width: 100%; margin-top: 4px; }
+
+/* --- TAGS & FOOTER --- */
+.card-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+.tag-badge { font-size: 0.7rem; background: var(--bg-block); color: var(--text-sub); padding: 4px 8px; border-radius: 6px; font-weight: 600; }
+.tag-badge:empty { display: none !important; }
+.card-tags:not(:has(.tag-badge:not(:empty))) { display: none !important; }
+.card-footer { margin-top: auto; padding-top: 5px; text-align: center; }
+.info-link { font-size: 0.8rem; color: var(--text-light); text-decoration: none; transition: 0.2s; }
+.info-link:hover { color: var(--accent); }
+
+/* --- SETTINGS MENU --- */
+.btn-settings {
+    position: fixed;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    width: 32px;
+    height: 32px;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    z-index: 100;
+    transition: transform 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, color 0.2s ease;
+    opacity: 0.55;
+    -webkit-tap-highlight-color: transparent;
+}
+.btn-settings::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+}
+.btn-settings:hover {
+    transform: rotate(45deg);
+    border-color: var(--accent);
+    color: var(--accent);
+    opacity: 1;
+}
+.btn-settings:active {
+    transform: scale(0.92);
+}
+.btn-settings svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+    pointer-events: none;
+    transition: transform 0.2s ease;
+}
+.settings-menu {
+    position: fixed;
+    bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    background: var(--bg-card);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+    padding: 15px;
+    width: 250px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 99;
+    border: 1px solid var(--border-color);
+    transform-origin: bottom right;
+    animation: slideUp 0.2s ease-out;
+}
+.settings-menu.active { display: flex; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(10px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+/* Mobile & Touch Devices (Apple HIG Touch Target Standard) */
+@media screen and (max-width: 768px), (pointer: coarse), (hover: none) {
+    .btn-settings {
+        width: 42px;
+        height: 42px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        right: calc(14px + env(safe-area-inset-right, 0px));
+        opacity: 0.85;
+        border-width: 1.5px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
+    }
+    .btn-settings svg {
+        width: 20px;
+        height: 20px;
+    }
+    .settings-menu {
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+        right: calc(14px + env(safe-area-inset-right, 0px));
+        width: min(270px, calc(100vw - 28px));
+        border-radius: 20px;
+        padding: 16px;
+    }
+}
+.menu-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: var(--text-main); font-weight: 600; }
+.menu-link { display: block; text-align: center; background: var(--bg-block); color: var(--accent); padding: 8px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; margin-top: 5px; }
+.toggle-switch { position: relative; width: 40px; height: 22px; background: var(--text-light); border-radius: 20px; cursor: pointer; transition: 0.3s; }
+.toggle-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; background: white; border-radius: 50%; transition: 0.3s; }
+.toggle-switch.checked { background: var(--accent); }
+.toggle-switch.checked::after { transform: translateX(18px); }
+
+/* --- CỠ ẢNH MINH HỌA (4 mức, chọn trong menu cài đặt) --- */
+.menu-item--picker { flex-direction: column; align-items: stretch; gap: 7px; }
+.size-picker { display: flex; gap: 4px; background: var(--bg-block); border-radius: 10px; padding: 3px; }
+.size-opt { flex: 1 1 0; min-width: 0; border: 1px solid transparent; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 0.72rem; font-weight: 600; padding: 4px 1px; border-radius: 8px; cursor: pointer; transition: background 0.2s ease, color 0.2s ease; -webkit-tap-highlight-color: transparent; }
+.size-opt:hover { color: var(--accent); }
+.size-opt.active { background: var(--bg-card); color: var(--accent); border-color: var(--accent-border); }
+html.img-s { --cue-max-h: min(16vh, 150px); --thumb-size: 36px; }
+html.img-m { --cue-max-h: min(28vh, 250px); --thumb-size: 44px; }
+html.img-l { --cue-max-h: min(40vh, 360px); --thumb-size: 56px; }
+html.img-xl { --cue-max-h: min(55vh, 520px); --thumb-size: 72px; }
+
+/* --- TOGGLE VISIBILITY --- */
+html.hide-trans .ex-trans, html.hide-example .example-box, html.hide-example .example-card, html.hide-example .example-section,
+html.hide-explain .sub-meaning, html.hide-explain .sub-meaning-box, html.hide-explain .giaithich, html.hide-explain .explain-text,
+html.hide-explain .apple-explain-disclosure,
+html.hide-expand #expand-wrapper, html.hide-image .image-cue-container, html.hide-image .mini-thumb,
+html.hide-tags-card .card-tags, html.hide-fb .card-footer, html.hide-chatgpt .chatgpt-container { display: none !important; }
+
+/* --- AUDIO BUTTONS --- */
+.sound { display: inline-flex; align-items: center; justify-content: center; margin: 0; }
+.replay-button {
+    display: inline-flex !important; align-items: center; justify-content: center;
+    width: 32px; height: 32px; padding: 0; margin: 0 4px; background: var(--bg-block);
+    border-radius: 50%; cursor: pointer; transition: 0.2s ease; border: none;
+}
+.replay-button:hover { background: var(--accent); }
+.replay-button svg { display: none !important; }
+.replay-button::after {
+    content: ''; width: 16px; height: 16px; background-color: var(--text-sub);
+    -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>') no-repeat center;
+    mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>') no-repeat center;
+    -webkit-mask-size: contain; mask-size: contain;
+}
+.replay-button:hover::after { background-color: white; }
+.night-mode .replay-button { background: var(--bg-block); }
+.night-mode .replay-button:hover { background: var(--accent); }
+.night-mode .replay-button::after { background-color: var(--text-sub); }
+.night-mode .replay-button:hover::after { background-color: white; }
+
+/* --- RESPONSIVE --- */
+@media screen and (min-width: 1024px) {
+    /* Giữ 1 cột thống nhất cho mọi thẻ (có ảnh/không ảnh, Card 1/Card 2) —
+       ưu tiên thói quen mắt/thứ tự quét thông tin nhất quán giữa các thẻ
+       hơn là tối ưu khoảng trống theo từng nội dung riêng lẻ. */
+    .card-container { max-width: 900px; padding: 20px; gap: 20px; }
+}
+@media screen and (max-width: 768px) {
+    .card-container { max-width: 100%; padding: 16px; gap: 12px; }
+}
+@media screen and (max-width: 480px) {
+    .card-container { padding: 12px; gap: 10px; }
+}
+
+/* --- LANDSCAPE / VIEWPORT THẤP (điện thoại xoay ngang, có bàn phím ngoài) ---
+   Không có breakpoint nào theo chiều cao trước đây, khiến ảnh + prompt + ô
+   nhập bị đẩy quá dài, phải cuộn mới thấy được ô gõ/nút Gợi ý. Ở đây nén lại
+   khoảng trống dọc và thu nhỏ/ẩn các phần tử không thiết yếu để prompt + ô
+   nhập luôn nằm gọn trong màn hình mà không cần cuộn. */
+@media screen and (max-height: 480px) {
+    .card-container { margin: 4px auto; padding: 10px; gap: 8px; }
+    .target-word-section { margin: 4px 0; padding: 8px; }
+    .target-word { font-size: 1.8rem; }
+    .prompt-content, .main-meaning { font-size: 1.2rem; }
+    .image-cue-container img { max-height: min(var(--cue-max-h), 15vh); }
+    .typing-area { padding: 10px; gap: 8px; margin: 4px 0; }
+    .hint-display { font-size: 1.4rem; min-height: 28px; }
+    .example-box, .expand-content { padding: 8px; }
+    .card-tags { display: none; }
+    .chatgpt-container { display: none; }
+}
+
+
+/* ==========================================
+   GIAO DIỆN APPLE MINIMALIST CHO CARD 2 (FRONT - TYPING)
+   Triết lý: Unified Ghost Canvas, Single Pill,
+   Không lặp chữ, Không thanh progress thừa, Không 8-bit Mario.
+   ========================================== */
+
+/* Universal paragraph margin reset for Anki rich text fields */
+.card-content p,
+.prompt-section p,
+.ex-trans-cue p,
+.main-meaning p,
+.explain-content p,
+.ex-korean p,
+.ex-trans p {
+  margin: 0 !important;
+  display: inline !important;
+}
+
+/* 1. KHU VỰC GÕ TỪ (APPLE MINIMALIST TYPING STAGE) */
+.typing-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 14px;
+  width: 100%;
+}
+
+.hint-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-height: 32px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", sans-serif;
+  font-size: clamp(1.3rem, 1.1rem + 0.6vw, 1.6rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  user-select: none;
+  pointer-events: none;
+  word-break: keep-all;
+}
+
+.hint-display .word-chunk {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.hint-display .ch {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 22px;
+  height: 32px;
+  border-bottom: 2px solid var(--border-color);
+  color: var(--text-muted);
+  transition: all 0.15s ease;
+}
+
+.hint-display .ch.blank {
+  color: var(--text-muted);
+  border-bottom-color: var(--border-color);
+  opacity: 0.45;
+}
+
+.hint-display .ch.correct {
+  color: var(--success);
+  border-bottom-color: var(--success);
+  font-weight: 600;
+}
+
+.hint-display .ch.incorrect {
+  color: var(--error);
+  border-bottom-color: var(--error);
+}
+
+.hint-display .ch.assisted {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.hint-display .ch.extra {
+  color: var(--error);
+  text-decoration: line-through;
+  border-bottom: none;
+}
+
+.hint-display .ch.symbol {
+  color: var(--text-muted);
+  border-bottom: none;
+}
+
+.hint-display .ch.active-cursor {
+  border-bottom-color: var(--accent);
+  animation: apple-cursor 1s infinite;
+}
+
+@keyframes apple-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.hint-display .ch-space {
+  display: inline-block;
+  min-width: 16px;
+  border-bottom: 2px solid transparent;
+  text-align: center;
+}
+.hint-display .ch-space.bad { border-bottom-color: var(--error); }
+.hint-display .ch-space.ok { border-bottom-color: var(--success); }
+
+.apple-typebox {
+  position: relative;
+  width: 88%;
+  max-width: 380px;
+  min-height: 52px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-color);
+  border-radius: 9999px;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  cursor: text;
+}
+
+.apple-typebox:focus-within {
+  border-color: var(--accent);
+  background: var(--bg-card);
+  box-shadow: 0 0 0 3.5px var(--accent-bg);
+}
+
+.apple-typebox.is-complete {
+  border-color: var(--success);
+  box-shadow: 0 0 0 3.5px var(--success-bg);
+}
+
+.apple-typebox center {
+  width: 100%;
+}
+
+/* Native input is FULLY VISIBLE with sharp Apple Ink typography */
+.apple-typebox input#typeans,
+.apple-typebox center input {
+  width: 100% !important;
+  max-width: 360px !important;
+  height: 48px !important;
+  padding: 6px 16px !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
+  font-size: 1.35rem !important;
+  font-weight: 500 !important;
+  text-align: center !important;
+  color: var(--text-main) !important;
+  caret-color: var(--accent) !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  cursor: text !important;
+  letter-spacing: -0.01em !important;
+  word-break: keep-all !important;
+  overflow-wrap: break-word !important;
+}
+
+/* Action & Meta Row */
+.retrieval-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.apple-pos-pill {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  padding: 3px 10px;
+  border-radius: 9999px;
+  line-height: 1.4;
+}
+
+.apple-hint-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-sub);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  padding: 4px 12px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.apple-hint-pill:hover {
+  color: var(--text-main);
+  background: var(--bg-card);
+  border-color: var(--text-light);
+}
+
+.apple-hint-pill:active {
+  transform: scale(0.96);
+}
+
+/* Disclosure Explanation */
+.apple-explain-disclosure {
+  width: 100%;
+  max-width: 440px;
+  margin-top: 2px;
+  text-align: center;
+}
+
+.apple-disclosure-trigger {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+  opacity: 0.85;
+  padding: 4px 8px;
+  transition: opacity 0.2s ease;
+  user-select: none;
+}
+
+.apple-disclosure-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.apple-disclosure-trigger:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.apple-disclosure-content {
+  font-size: 13px;
+  color: var(--text-sub);
+  line-height: 1.55;
+  padding: 10px 14px;
+  margin-top: 6px;
+  background: var(--bg-subtle);
+  border-radius: 12px;
+  text-align: left;
+  border: 1px solid var(--border-color);
+}
+
+/* Bọc field audio bằng class này để ẩn nút mà vẫn giữ autoplay */
+.audio-hidden, .audio-hidden .sound, .audio-hidden .replay-button { display: none !important; }
+
+/* ==========================================
+   GIAO DIỆN APPLE MINIMALIST CHO CARD 2 (BACK)
+   Triết lý: Invisible Chrome, Whitespace Pedestal,
+   SF Pro Negative Tracking, Single Action Blue.
+   ========================================== */
+
+/* 1. KHU VỰC KẾT QUẢ GÕ TỪ (HERO CANVAS) */
+.hero-section {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0 10px;
+}
+
+.korean-word {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: clamp(1.75rem, 1.4rem + 1.8vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--text-main);
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  display: inline-block;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-align: center;
+  max-width: 100%;
+}
+
+/* Anki Native typeans override - hoàn toàn hòa quyện vào Canvas với kích thước chuẩn Apple */
+code#typeans,
+.korean-word code#typeans,
+#heroWordBox code#typeans {
+  display: inline-block !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
+  /* Kế thừa cỡ chữ của .target-word/.korean-word thay vì khai cỡ riêng
+     bằng !important: JS fitHeadwords() co chữ cho vừa bề rộng thật bằng
+     style nội tuyến đặt trên phần tử cha, mà !important ở đây sẽ đè cỡ
+     nhỏ đó → chữ vẫn to + nowrap → tràn viền trên màn hình hẹp. */
+  font-size: inherit !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  letter-spacing: -0.015em !important;
+  text-align: center !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: var(--text-main) !important;
+  max-width: 100% !important;
+  word-break: keep-all !important;
+  overflow-wrap: break-word !important;
+  white-space: inherit !important;
+}
+
+code#typeans br,
+.korean-word code#typeans br {
+  display: block !important;
+  margin: 4px 0 !important;
+  content: "" !important;
+}
+
+code#typeans span,
+.korean-word code#typeans span,
+#heroWordBox code#typeans span {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: inherit !important;
+}
+
+/* Chữ gõ đúng */
+code#typeans .typeGood,
+.korean-word code#typeans .typeGood {
+  background: transparent !important;
+  color: var(--success) !important;
+  padding: 0 1px !important;
+  font-weight: 600 !important;
+  font-size: inherit !important;
+}
+
+/* Chữ gõ sai */
+code#typeans .typeBad,
+.korean-word code#typeans .typeBad {
+  background: rgba(239, 68, 68, 0.08) !important;
+  color: #ef4444 !important;
+  padding: 1px 6px !important;
+  border-radius: 6px !important;
+  text-decoration: line-through !important;
+  font-weight: 600 !important;
+  font-size: inherit !important;
+}
+
+/* Chữ gõ thiếu */
+code#typeans .typeMissed,
+.korean-word code#typeans .typeMissed {
+  background: rgba(245, 158, 11, 0.12) !important;
+  color: #d97706 !important;
+  padding: 1px 6px !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  font-size: inherit !important;
+}
+
+code#typeans #typearrow,
+.korean-word code#typeans #typearrow {
+  display: inline-block !important;
+  margin: 2px auto !important;
+  color: var(--text-muted) !important;
+  font-size: 1.3rem !important;
+  line-height: 1 !important;
+  opacity: 0.5;
+}
+
+/* Word Meta Pills (Audio, Từ loại, IPA, Ảnh thumb) */
+.word-meta-pills {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.pos-chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  padding: 3px 10px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ipa-chip {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: none !important;
+}
+
+/* 2. NGHĨA TIẾNG VIỆT & SẮC THÁI (EDITORIAL TYPOGRAPHY) */
+.meaning-section {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0 8px;
+}
+
+.main-meaning {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+  font-size: clamp(1.6rem, 1.3rem + 1.5vw, 2.2rem);
+  font-weight: 600;
+  color: var(--text-main);
+  letter-spacing: -0.018em;
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* Sắc thái / Chú thích: Thuần chữ thanh lịch (Editorial note) - KHÔNG ĐÓNG HỘP */
+.explain-text {
+  margin-top: 8px;
+  max-width: 460px;
+  text-align: center;
+}
+
+.explain-content {
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--text-muted);
+  text-align: center;
+}
+.explain-content b, .explain-content strong {
+  color: var(--text-sub);
+  font-weight: 600;
+}
+
+/* 3. CÂU VÍ DỤ (WHISPER HAIRLINE SEPARATION) - KHÔNG ĐÓNG HỘP */
+.example-section {
+  border-top: 1px solid var(--border-color);
+  padding-top: 16px;
+  margin-top: 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ex-korean {
+  width: 100%;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--text-main);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.ex-korean .btn-audio-wrap {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+/* Từ khóa trong câu ví dụ: Màu Action Blue thanh tao - KHÔNG BỌC NỀN XANH */
+.ex-korean b, .ex-korean strong {
+  color: var(--accent);
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-weight: 600;
+}
+
+.ex-trans {
+  margin-top: 6px;
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  line-height: 1.5;
+  text-align: center;
+}
+.ex-trans b {
+  color: var(--text-sub);
+  font-weight: 600;
+}
+
+/* 4. KHỐI MỞ RỘNG (DISCLOSURE & PILL TAGS) */
+#expand-wrapper {
+  border-top: 1px solid var(--border-color);
+  padding-top: 12px;
+  margin-top: 4px;
+}
+
+.expand-accordion {
+  border: none !important;
+  background: transparent !important;
+  overflow: visible;
+}
+
+.expand-header {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+  list-style: none;
+  text-align: center;
+  transition: color 0.2s ease;
+}
+.expand-header:hover {
+  color: var(--text-main);
+}
+.expand-header::-webkit-details-marker { display: none; }
+.expand-chevron {
+  font-size: 0.75rem;
+  opacity: 0.6;
+  transition: transform 0.2s ease;
+}
+.expand-accordion[open] .expand-chevron {
+  transform: rotate(180deg);
+}
+
+.expand-content {
+  padding: 10px 0 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border: none !important;
+  background: transparent !important;
+}
+
+.expand-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.exp-tag {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  padding: 2px 8px;
+  border-radius: 9999px;
+  min-width: 55px;
+  text-align: center;
+}
+
+.exp-collo {
+  color: var(--accent);
+  font-weight: 500;
+  text-align: center;
+}
+
+/* 5. NÚT CHATGPT (APPLE ACTION PILL) */
+.chatgpt-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.chatgpt-btn-apple {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 18px;
+  background: var(--bg-card);
+  color: var(--text-sub);
+  border: 1px solid var(--border-color);
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.chatgpt-btn-apple svg {
+  width: 14px;
+  height: 14px;
+  fill: #10a37f;
+  transition: transform 0.2s ease;
+}
+.chatgpt-btn-apple:hover {
+  border-color: rgba(16, 163, 127, 0.4);
+  color: var(--text-main);
+  background: var(--bg-subtle);
+}
+.chatgpt-btn-apple:hover svg {
+  transform: rotate(30deg);
+}
+.chatgpt-btn-apple:active {
+  transform: scale(0.97);
+}
+
+/* 6. THẺ TAG & FOOTER */
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+.tag-badge {
+  font-size: 0.68rem;
+  font-weight: 400;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  padding: 3px 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+}
+.tag-badge:empty { display: none !important; }
+.card-tags:not(:has(.tag-badge:not(:empty))) { display: none !important; }
+
+.card-footer {
+  margin-top: 2px;
+  text-align: center;
+}
+.info-link {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 400;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+.info-link:hover {
+  opacity: 1;
+  color: var(--accent);
+}
+
+/* REPLAY BUTTONS (APPLE MINIMALIST CAPSULE) */
+.word-meta-pills .replay-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  background: var(--bg-subtle) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 50% !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  transition: all 0.15s ease !important;
+}
+.word-meta-pills .replay-button:hover {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+.word-meta-pills .replay-button svg { display: none !important; }
+.word-meta-pills .replay-button::after {
+  content: '' !important;
+  width: 13px !important;
+  height: 13px !important;
+  background-color: var(--accent) !important;
+  -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>') no-repeat center !important;
+  mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>') no-repeat center !important;
+  -webkit-mask-size: contain !important;
+  mask-size: contain !important;
+}
+.word-meta-pills .replay-button:hover::after {
+  background-color: #ffffff !important;
+}
+.word-meta-pills .replay-button:active {
+  transform: scale(0.92) !important;
+}
+
+.example-section .replay-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  background: var(--bg-subtle) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 50% !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 0 0 4px !important;
+  vertical-align: middle !important;
+  transition: all 0.15s ease !important;
+}
+.example-section .replay-button:hover {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+.example-section .replay-button svg { display: none !important; }
+.example-section .replay-button::after {
+  content: '' !important;
+  width: 11px !important;
+  height: 11px !important;
+  background-color: var(--accent) !important;
+  -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>') no-repeat center !important;
+  mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>') no-repeat center !important;
+  -webkit-mask-size: contain !important;
+  mask-size: contain !important;
+}
+.example-section .replay-button:hover::after {
+  background-color: #ffffff !important;
+}
+.example-section .replay-button:active {
+  transform: scale(0.92) !important;
+}

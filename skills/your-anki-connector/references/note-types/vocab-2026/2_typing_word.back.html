@@ -1,0 +1,673 @@
+<script>
+/* ====== PRE-RENDER CONFIG (chống nháy giao diện) ====== */
+(() => {
+  try {
+    const def = { imageSize: 'm', nightMode: false, showTrans: true, showExample: true, showExplain: true, showExpand: true, showImage: true, showTags: true, showFb: true, showChatGPT: true, autoFlip: true };
+    const stored = JSON.parse(localStorage.getItem('anki-card-config')) || {};
+    const config = { ...def, ...stored };
+    const root = document.documentElement;
+    if (config.nightMode) root.classList.add('night-mode');
+    const imageSize = ['s', 'm', 'l', 'xl'].includes(config.imageSize) ? config.imageSize : 'm';
+    root.classList.add('img-' + imageSize);
+    Object.keys(config).forEach(key => {
+      if (key !== 'nightMode' && !config[key]) root.classList.add(key.replace('show', 'hide').toLowerCase());
+    });
+    window.__preloadedConfig = config;
+  } catch (e) { console.warn('Pre-render error:', e); }
+})();
+</script>
+
+<!-- BACK CARD - APPLE MINIMALIST DESIGN -->
+<div class="card-container card-back">
+  <div id="image-modal" class="image-modal-overlay" onclick="window.CardApp.closeImageModal()">
+    <img id="modal-image" alt="Full image">
+  </div>
+
+  <main class="card-content">
+    <!-- 1. KẾT QUẢ GÕ TỪ (HERO CANVAS) -->
+    <div class="hero-section">
+      <div class="target-word korean-word" id="heroWordBox">
+        {{type:word}}
+      </div>
+      <div class="word-meta-pills">
+        {{#image}}
+        <div class="mini-thumb" onclick="window.CardApp.openImageModal(this)">
+          <div class="hinhanh">{{image}}</div>
+        </div>
+        {{/image}}
+        {{#audio_word}}<div class="sound btn-audio-wrap">{{audio_word}}</div>{{/audio_word}}
+        {{#pos}}<span class="pos-chip">{{pos}}</span>{{/pos}}
+        {{#transliteration}}<span class="ipa-chip">/{{transliteration}}/</span>{{/transliteration}}
+      </div>
+    </div>
+
+    <!-- 2. NGHĨA TIẾNG VIỆT & SẮC THÁI (EDITORIAL TYPOGRAPHY) -->
+    <div class="meaning-section">
+      <div class="main-meaning">{{edit:meaning}}</div>
+      {{#explain}}
+      <div class="explain-text">
+        <div class="explain-content">
+          {{explain}}
+        </div>
+      </div>
+      {{/explain}}
+    </div>
+
+    <!-- 3. CÂU VÍ DỤ (WHISPER HAIRLINE SEPARATOR) -->
+    {{#example}}
+    <div class="example-section">
+      <div class="ex-korean">
+        {{example}}
+        {{#audio_example}}<div class="sound btn-audio-wrap">{{audio_example}}</div>{{/audio_example}}
+      </div>
+      {{#example_translated}}<div class="ex-trans">{{example_translated}}</div>{{/example_translated}}
+    </div>
+    {{/example}}
+
+    <!-- 4. MỞ RỘNG (PILL CHIPS) -->
+    <div id="expand-wrapper">
+      <details class="expand-accordion" id="expandDetails" open>
+        <summary class="expand-header">
+          <span>Mở rộng từ vựng</span>
+          <span class="expand-chevron">▾</span>
+        </summary>
+        <div class="expand-content" id="expandContent">
+          {{#collocation}}
+          <div class="expand-row">
+            <span class="exp-tag">Cụm từ</span>
+            <span class="exp-collo">{{collocation}}</span>
+          </div>
+          {{/collocation}}
+          {{#synonym}}
+          <div class="expand-row">
+            <span class="exp-tag">Đồng nghĩa</span>
+            <span class="exp-collo">{{synonym}}</span>
+          </div>
+          {{/synonym}}
+          {{#antonym}}
+          <div class="expand-row">
+            <span class="exp-tag">Trái nghĩa</span>
+            <span class="exp-collo">{{antonym}}</span>
+          </div>
+          {{/antonym}}
+        </div>
+      </details>
+    </div>
+
+    <!-- 5. CHATGPT (APPLE ACTION PILL) -->
+    <div class="chatgpt-container">
+      <a class="chatgpt-btn-apple" href="https://chatgpt.com/?prompt=Giải thích chi tiết cho tôi về từ vựng {{text:word}} với nghĩa là {{text:meaning}}. Bao gồm: cách phát âm (kèm phiên âm IPA nếu có); nếu là từ Hán–Việt thì phân tích từng âm Hán và nghĩa gốc; loại từ và các nghĩa chính; mức độ phổ biến của từ (đánh giá từ 1 đến 5 sao); 2–3 ví dụ câu đầy đủ, tự nhiên; lưu ý khi sử dụng (ngữ cảnh, sắc thái...); các biểu hiện/cụm từ thường đi kèm (collocation); các từ đồng nghĩa và trái nghĩa nếu có; cuối cùng là mẹo ghi nhớ dễ hiểu, dễ nhớ cho người học." target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.8956zm16.0993 3.8558L12.6 8.3829l2.02-1.1638a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>
+        <span>Hỏi ChatGPT</span>
+      </a>
+    </div>
+
+    <!-- Đáp án ẩn cho checkTypedResult -->
+    <span id="correct-answer" style="display: none;">{{word}}</span>
+
+    <!-- 6. TAGS -->
+    <div class="card-tags">
+      <span class="tag-badge">{{tag_1}}</span>
+      <span class="tag-badge">{{tag_2}}</span>
+      <span class="tag-badge">{{tag_3}}</span>
+      <span class="tag-badge">{{tag_4}}</span>
+    </div>
+  </main>
+
+  <footer class="card-footer">
+    <a class="info-link" href="https://www.facebook.com/tui.la.phuc747/">FB: Tiếng Hàn Phúc Lee</a>
+  </footer>
+</div>
+
+<!-- NÚT CÀI ĐẶT -->
+<button id="btnSettings" class="btn-settings" onclick="window.CardApp.toggleSettings(event)">
+  <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+</button>
+
+<!-- MENU CÀI ĐẶT -->
+<div class="settings-menu" id="settingsMenu">
+  <div class="menu-item"><span class="menu-label">Chế độ tối</span><div class="toggle-switch" id="swNight" onclick="window.CardApp.toggleConfig('nightMode')"></div></div>
+  <div class="menu-item"><span class="menu-label">Hiện ảnh</span><div class="toggle-switch" id="swImage" onclick="window.CardApp.toggleConfig('showImage')"></div></div>
+  <div class="menu-item menu-item--picker"><span class="menu-label">Cỡ ảnh</span>
+    <div class="size-picker" id="sizePicker" role="group" aria-label="Cỡ ảnh minh họa">
+      <button type="button" class="size-opt" data-size="s" onclick="window.CardApp.setImageSize('s')">Nhỏ</button>
+      <button type="button" class="size-opt" data-size="m" onclick="window.CardApp.setImageSize('m')">Vừa</button>
+      <button type="button" class="size-opt" data-size="l" onclick="window.CardApp.setImageSize('l')">Lớn</button>
+      <button type="button" class="size-opt" data-size="xl" onclick="window.CardApp.setImageSize('xl')">Rất lớn</button>
+    </div>
+  </div>
+  <div class="menu-item"><span class="menu-label">Giải thích</span><div class="toggle-switch" id="swExplain" onclick="window.CardApp.toggleConfig('showExplain')"></div></div>
+  <div class="menu-item"><span class="menu-label">Ví dụ</span><div class="toggle-switch" id="swExample" onclick="window.CardApp.toggleConfig('showExample')"></div></div>
+  <div class="menu-item"><span class="menu-label">Dịch ví dụ</span><div class="toggle-switch" id="swTrans" onclick="window.CardApp.toggleConfig('showTrans')"></div></div>
+  <div class="menu-item"><span class="menu-label">Mở rộng</span><div class="toggle-switch" id="swExpand" onclick="window.CardApp.toggleConfig('showExpand')"></div></div>
+  <div class="menu-item"><span class="menu-label">Hiện Tags</span><div class="toggle-switch" id="swTags" onclick="window.CardApp.toggleConfig('showTags')"></div></div>
+  <div class="menu-item"><span class="menu-label">ChatGPT</span><div class="toggle-switch" id="swChatGPT" onclick="window.CardApp.toggleConfig('showChatGPT')"></div></div>
+  <div class="menu-item"><span class="menu-label">Tự lật khi gõ xong</span><div class="toggle-switch" id="swAutoFlip" onclick="window.CardApp.toggleConfig('autoFlip')"></div></div>
+  <div class="menu-item"><span class="menu-label">Link FB (Footer)</span><div class="toggle-switch" id="swFb" onclick="window.CardApp.toggleConfig('showFb')"></div></div>
+  <a href="https://www.facebook.com/tui.la.phuc747/" class="menu-link">Ghé thăm FB Phúc Lee</a>
+</div>
+
+<script>
+/* ============================================
+   MASTER SCRIPT — dùng chung y hệt cho cả 4 template
+   (Front/Back của Card 1 và Card 2). Mỗi tính năng
+   tự kiểm tra DOM tương ứng có tồn tại hay không
+   trước khi kích hoạt, nên 1 bản script duy nhất
+   chạy đúng trên mọi mặt thẻ.
+   ============================================ */
+(() => {
+  const CLASS_MAP_KEYS = {
+    nightMode: 'night-mode', showTrans: 'hide-trans', showExample: 'hide-example',
+    showExplain: 'hide-explain', showExpand: 'hide-expand', showImage: 'hide-image',
+    showTags: 'hide-tags-card', showFb: 'hide-fb', showChatGPT: 'hide-chatgpt'
+  };
+  const SWITCH_IDS = {
+    nightMode: 'swNight', showTrans: 'swTrans', showExample: 'swExample',
+    showExplain: 'swExplain', showExpand: 'swExpand', showImage: 'swImage',
+    showTags: 'swTags', showFb: 'swFb', showChatGPT: 'swChatGPT', autoFlip: 'swAutoFlip'
+  };
+
+  /* Cỡ ảnh minh họa: 4 mức, lưu ở localStorage cùng cờ bật/tắt.
+     Không dùng toggle-switch vì đây là 4 lựa chọn, không phải bật/tắt. */
+  const IMAGE_SIZES = ['s', 'm', 'l', 'xl'];
+  const DEFAULT_IMAGE_SIZE = 'm';
+
+  class AnkiCardManager {
+    constructor() {
+      this.STORAGE_KEY = 'anki-card-config';
+      this.defaultConfig = { imageSize: 'm', nightMode: false, showTrans: true, showExample: true, showExplain: true, showExpand: true, showImage: true, showTags: true, showFb: true, showChatGPT: true, autoFlip: true };
+      this.config = window.__preloadedConfig || this.defaultConfig;
+
+      this.el = {
+        body: document.body,
+        html: document.documentElement,
+        settingsBtn: document.getElementById('btnSettings'),
+        settingsMenu: document.getElementById('settingsMenu'),
+        imageModal: document.getElementById('image-modal'),
+        modalImage: document.getElementById('modal-image'),
+        expandWrapper: document.getElementById('expand-wrapper'),
+        expandContent: document.getElementById('expandContent'),
+        hintDisplay: document.getElementById('hint-display'),
+        correctAnswer: document.getElementById('correct-answer'),
+        hintButton: document.getElementById('type-hint-button'),
+        typeWrapper: document.querySelector('.apple-typebox'),
+        sizePicker: document.getElementById('sizePicker')
+      };
+
+      this.switches = {};
+      Object.entries(SWITCH_IDS).forEach(([key, id]) => {
+        const swEl = document.getElementById(id);
+        if (swEl) this.switches[key] = swEl;
+      });
+
+      this.sizeOpts = Array.from(document.querySelectorAll('#sizePicker .size-opt'));
+
+      this.init();
+    }
+
+    init() {
+      this.applyConfig();
+      this.attachGlobalListeners();
+      this.formatTags();
+      this.fitHeadwords();
+      if (this.el.expandContent) this.cleanEmptyExpand();
+      if (this.el.hintDisplay && this.el.correctAnswer) this.initTyping();
+      this.cleanTypeDiff();
+
+      requestAnimationFrame(() => this.fitHeadwords());
+      setTimeout(() => this.fitHeadwords(), 100);
+      if (document.fonts?.ready) {
+        document.fonts.ready.then(() => this.fitHeadwords());
+      }
+      window.addEventListener('resize', () => this.fitHeadwords());
+    }
+
+    applyConfig() {
+      const { body, html } = this.el;
+      const c = this.config;
+
+      Object.entries(CLASS_MAP_KEYS).forEach(([key, cls]) => {
+        const isActive = key === 'nightMode' ? c[key] : !c[key];
+        body.classList.toggle(cls, isActive);
+        html.classList.toggle(cls, isActive);
+      });
+
+      Object.entries(this.switches).forEach(([key, swEl]) => swEl.classList.toggle('checked', c[key]));
+
+      /* Cỡ ảnh minh họa: gắn class img-s/img-m/img-l/img-xl lên <html>.
+         CSS đọc class này để đổi max-height ảnh minh họa và cỡ ảnh tròn
+         ở mặt sau; nút nào đang chọn thì tô đậm. */
+      const imageSize = IMAGE_SIZES.includes(c.imageSize) ? c.imageSize : DEFAULT_IMAGE_SIZE;
+      IMAGE_SIZES.forEach(size => {
+        html.classList.toggle('img-' + size, size === imageSize);
+        body.classList.toggle('img-' + size, size === imageSize);
+      });
+      this.sizeOpts.forEach(btn => btn.classList.toggle('active', btn.dataset.size === imageSize));
+    }
+
+    toggleConfig(key) {
+      this.config[key] = !this.config[key];
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.config));
+      this.applyConfig();
+    }
+
+    /* Đổi cỡ ảnh: ghi ngay vào localStorage rồi áp lại class, không cần F5.
+       AnkiDroid chưa bật "localStorage in study screen" thì setItem ném lỗi,
+       nên vẫn giữ giá trị trong bộ nhớ để cỡ ảnh đổi được trong buổi học đó. */
+    setImageSize(size) {
+      if (!IMAGE_SIZES.includes(size)) return;
+      this.config.imageSize = size;
+      try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.config)); } catch (e) {}
+      this.applyConfig();
+    }
+
+    toggleSettings(e) {
+      e?.stopPropagation();
+      this.el.settingsMenu?.classList.toggle('active');
+    }
+
+    cleanEmptyExpand() {
+      if (this.el.expandContent.children.length === 0) {
+        this.el.expandWrapper.style.display = 'none';
+      }
+    }
+
+    formatTags() {
+      document.querySelectorAll('.card-tags .tag-badge').forEach(el => {
+        const t = el.textContent.trim();
+        if (!t || t.indexOf('tag_') !== -1 || t.indexOf('{') !== -1) {
+          el.style.display = 'none';
+        } else {
+          el.textContent = t.replace(/_/g, ' ');
+        }
+      });
+    }
+
+    /* Co chữ cho vừa MỘT DÒNG, nhưng chỉ khi chữ thật sự vừa sau khi đổi cỡ:
+       luôn đo lại sau khi áp và bỏ nowrap nếu vẫn tràn. Lý do: cỡ chữ của
+       code#typeans nằm trong CSS của model, nếu bị !important thì style nội
+       tuyến do JS đặt KHÔNG ăn → chữ giữ nguyên cỡ lớn mà vẫn nowrap → tràn
+       viền trên màn hình hẹp (AnkiDroid). Thà xuống dòng còn hơn tràn. */
+    fitHeadwords() {
+      const selectors = ['.target-word', '.korean-word', '#heroWordBox', '.prompt-content', '.main-meaning'];
+      const elements = document.querySelectorAll(selectors.join(', '));
+
+      elements.forEach(el => {
+        const codeEl = el.querySelector('code#typeans');
+        const targetEl = codeEl || el;
+        const wrap = () => {
+          el.style.whiteSpace = 'normal';
+          if (codeEl) codeEl.style.whiteSpace = 'normal';
+        };
+
+        /* Trả về trạng thái CSS gốc trước khi đo: lần chạy trước có thể đã
+           đặt cỡ chữ / nowrap nội tuyến, đo tiếp trên nền đó là sai. */
+        el.style.fontSize = '';
+        el.style.whiteSpace = '';
+        if (codeEl) {
+          codeEl.style.fontSize = '';
+          codeEl.style.whiteSpace = '';
+        }
+
+        /* Nội dung đã có <br> (kết quả gõ sai của Anki: dòng đã gõ, mũi tên,
+           dòng đáp án đúng) thì giữ nguyên ý người soạn, không co chữ. */
+        if (el.querySelector('br')) { wrap(); return; }
+
+        const container = el.closest('.hero-section, .meaning-section, .prompt-section, .card-content') || el.parentElement;
+        if (!container) { wrap(); return; }
+
+        const availableWidth = container.clientWidth - 16;
+        if (availableWidth <= 0) { wrap(); return; }
+
+        /* Đo bề rộng cần cho một dòng rồi mới quyết định. */
+        el.style.whiteSpace = 'nowrap';
+        if (codeEl) codeEl.style.whiteSpace = 'nowrap';
+        const scrollW = targetEl.scrollWidth;
+        if (scrollW <= availableWidth) { wrap(); return; }
+
+        const currentSize = parseFloat(window.getComputedStyle(targetEl).fontSize);
+        if (!currentSize) { wrap(); return; }
+
+        const minFloor = 20;
+        const fittedSize = Math.floor(currentSize * (availableWidth / scrollW));
+        const sizeStr = `${fittedSize >= minFloor ? fittedSize : minFloor}px`;
+        el.style.fontSize = sizeStr;
+        if (codeEl) codeEl.style.fontSize = sizeStr;
+
+        /* Lưới an toàn: đo lại. Vẫn tràn — thường vì CSS khai cỡ chữ cho
+           code#typeans bằng !important nên cỡ nhỏ không áp được — thì bỏ
+           nowrap cho chữ xuống dòng. */
+        if (targetEl.scrollWidth > availableWidth) { wrap(); }
+      });
+    }
+
+    openImageModal(container) {
+      const img = container?.querySelector('img');
+      const { imageModal, modalImage } = this.el;
+      if (img && imageModal && modalImage) {
+        modalImage.src = img.src;
+        imageModal.classList.add('active');
+      }
+    }
+
+    closeImageModal() {
+      this.el.imageModal?.classList.remove('active');
+    }
+
+    attachGlobalListeners() {
+      document.addEventListener('click', (e) => {
+        const { settingsMenu, settingsBtn } = this.el;
+        if (settingsMenu?.classList.contains('active') && !settingsMenu.contains(e.target) && !settingsBtn?.contains(e.target)) {
+          settingsMenu.classList.remove('active');
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        this.closeImageModal();
+        this.el.settingsMenu?.classList.remove('active');
+      });
+    }
+
+    cleanTypeDiff() {
+      const codeEl = document.querySelector('#heroWordBox code#typeans');
+      const targetEl = document.getElementById('correct-answer');
+      if (!codeEl) return;
+
+      const targetWord = (targetEl ? targetEl.textContent : '').trim();
+
+      const arrow = codeEl.querySelector('#typearrow');
+      if (arrow && targetWord) {
+        const fullBadAndGood = Array.from(codeEl.querySelectorAll('.typeBad, .typeGood')).map(el => el.textContent).join('');
+        if (fullBadAndGood.trim().toLowerCase() === targetWord.toLowerCase()) {
+          codeEl.innerHTML = `<span class="typeGood">${targetWord}</span>`;
+          return;
+        }
+      }
+
+      const bads = Array.from(codeEl.querySelectorAll('.typeBad'));
+      bads.forEach(bad => {
+        const next = bad.nextElementSibling;
+        const prev = bad.previousElementSibling;
+        if (next && next.classList.contains('typeMissed') && bad.textContent.toLowerCase() === next.textContent.toLowerCase()) {
+          const good = document.createElement('span');
+          good.className = 'typeGood';
+          good.textContent = next.textContent;
+          bad.parentNode.replaceChild(good, bad);
+          next.remove();
+        } else if (prev && prev.classList.contains('typeMissed') && bad.textContent.toLowerCase() === prev.textContent.toLowerCase()) {
+          const good = document.createElement('span');
+          good.className = 'typeGood';
+          good.textContent = prev.textContent;
+          bad.parentNode.replaceChild(good, bad);
+          prev.remove();
+        }
+      });
+    }
+
+    /* --- TYPING ENGINE (chỉ chạy ở mặt trước Card 2, khi có #hint-display) --- */
+    initTyping() {
+      const { hintDisplay, correctAnswer: correctEl, typeWrapper } = this.el;
+      const correctAnswer = correctEl.textContent.trim();
+
+      if (!correctAnswer) {
+        hintDisplay.innerHTML = '<span class="ch blank active-cursor">_</span>';
+        return;
+      }
+
+      const bindTyping = (typeInput) => {
+        typeInput.setAttribute('autocapitalize', 'none');
+        typeInput.setAttribute('autocorrect', 'off');
+        typeInput.setAttribute('spellcheck', 'false');
+        typeInput.setAttribute('autocomplete', 'off');
+        let hintedIndices = [];
+        const visiblePunc = ",./-()!?\"':;~[]{}<>|\\";
+
+        const render = () => {
+          const rawTyped = typeInput.value || '';
+          let html = '';
+          let currentWordHtml = '';
+          let correctCount = 0;
+
+          const flushWord = () => {
+            if (currentWordHtml) {
+              html += `<span class="word-chunk">${currentWordHtml}</span>`;
+              currentWordHtml = '';
+            }
+          };
+
+          // Mapping: duyệt từng ký tự trong correctAnswer và đối chiếu với rawTyped
+          // Nếu ký tự target là dấu câu/ký hiệu (như '/'), ta coi nó là symbol hiển thị
+          // Người dùng có thể gõ nó hoặc bỏ qua nó mà không bị lệch chuỗi!
+          let typedIdx = 0;
+
+          for (let i = 0; i < correctAnswer.length; i++) {
+            const target = correctAnswer[i];
+            const isPunc = visiblePunc.includes(target);
+            const cur = (typedIdx === rawTyped.length && !isPunc) ? ' active-cursor' : '';
+
+            if (isPunc) {
+              // Nếu người dùng có gõ phím dấu câu này trong ô nhập, tiêu thụ nó
+              if (typedIdx < rawTyped.length && rawTyped[typedIdx] === target) {
+                typedIdx++;
+              }
+              currentWordHtml += `<span class="ch symbol">${target}</span>`;
+              continue;
+            }
+
+            if (target === ' ') {
+              flushWord();
+              const inputChar = rawTyped[typedIdx];
+              let spaceClass = 'hint';
+              let spaceContent = '';
+              if (inputChar === ' ') {
+                spaceClass = 'ok';
+                typedIdx++;
+              } else if (inputChar !== undefined) {
+                spaceClass = 'bad';
+                spaceContent = '_';
+                typedIdx++;
+              }
+              const spaceCur = (typedIdx === rawTyped.length) ? ' active-cursor' : '';
+              html += `<span class="ch-space ${spaceClass}${spaceCur}">${spaceContent}</span>`;
+              continue;
+            }
+
+            // Ký tự chữ cái bình thường
+            const inputChar = rawTyped[typedIdx];
+            if (inputChar === undefined) {
+              currentWordHtml += `<span class="ch blank${cur}">_</span>`;
+            } else {
+              typedIdx++;
+              if (inputChar.toLowerCase() === target.toLowerCase()) {
+                const isHinted = hintedIndices.includes(i);
+                currentWordHtml += `<span class="ch ${isHinted ? 'assisted' : 'correct'}${cur}">${target}</span>`;
+                correctCount++;
+              } else {
+                currentWordHtml += `<span class="ch incorrect${cur}">${inputChar}</span>`;
+              }
+            }
+          }
+
+          flushWord();
+
+          // Các ký tự gõ thừa vượt quá đáp án
+          if (typedIdx < rawTyped.length) {
+            let extraHtml = '';
+            while (typedIdx < rawTyped.length) {
+              extraHtml += `<span class="ch extra">${rawTyped[typedIdx]}</span>`;
+              typedIdx++;
+            }
+            html += `<span class="word-chunk">${extraHtml}</span>`;
+          }
+
+          hintDisplay.innerHTML = html;
+
+          if (typeWrapper) {
+            const cleanStr = s => s.replace(/[,.\/\-()!?"':;~\[\]{}<>|\\\s]/g, '').toLowerCase();
+            const isFinished = cleanStr(rawTyped) === cleanStr(correctAnswer) && cleanStr(rawTyped).length > 0;
+            typeWrapper.classList.toggle('is-complete', isFinished);
+
+            if (isFinished) {
+              triggerAutoFlip();
+            } else {
+              clearTimeout(typeInput._flipTimer);
+              delete typeInput.dataset.autoFlipped;
+            }
+          }
+        };
+
+        const alignTypedToTarget = (typed, target) => {
+          const cleanStr = s => s.replace(/[,.\/\-()!?"':;~\[\]{}<>|\\\s]/g, '').toLowerCase();
+          const isFinished = (cleanStr(typed) === cleanStr(target)) && cleanStr(typed).length > 0;
+
+          let result = '';
+          let typedIdx = 0;
+          for (let i = 0; i < target.length; i++) {
+            const t = target[i];
+            const isPunc = visiblePunc.includes(t);
+            if (isPunc) {
+              if (typedIdx < typed.length && typed[typedIdx] === t) {
+                result += typed[typedIdx];
+                typedIdx++;
+              } else if (typedIdx < typed.length || isFinished) {
+                result += t;
+              }
+              continue;
+            }
+            if (typedIdx < typed.length) {
+              if (typed[typedIdx].toLowerCase() === t.toLowerCase()) {
+                result += t;
+              } else {
+                result += typed[typedIdx];
+              }
+              typedIdx++;
+            }
+          }
+          while (typedIdx < typed.length) {
+            result += typed[typedIdx];
+            typedIdx++;
+          }
+          return result;
+        };
+
+        const syncAlignedValue = () => {
+          const cur = typeInput.value || '';
+          if (cur) {
+            const aligned = alignTypedToTarget(cur, correctAnswer);
+            if (aligned !== cur) {
+              typeInput.value = aligned;
+            }
+          }
+        };
+
+        const triggerAutoFlip = () => {
+          if (!this.config.autoFlip) return;
+          if (typeInput.dataset.autoFlipped) return;
+          typeInput.dataset.autoFlipped = '1';
+
+          typeInput._flipTimer = setTimeout(() => {
+            const cleanStr = s => s.replace(/[,.\/\-()!?"':;~\[\]{}<>|\\\s]/g, '').toLowerCase();
+            const curVal = typeInput.value || '';
+            if (cleanStr(curVal) === cleanStr(correctAnswer) && cleanStr(curVal).length > 0) {
+              syncAlignedValue();
+              (() => { try { if (typeof pycmd !== 'undefined') { pycmd('ans'); return; } } catch (e) {}
+try { if (typeof window.showAnswer === 'function') { window.showAnswer(); return; } } catch (e) {}
+try { if (typeof AnkiDroidJS === 'function') { if (!window.__ankiAdApi) window.__ankiAdApi = new AnkiDroidJS({ version: '0.0.3', developer: 'admin@ankivn.com' }); if (typeof window.__ankiAdApi.ankiShowAnswer === 'function') { window.__ankiAdApi.ankiShowAnswer(); return; } } } catch (e) {}
+try { if (typeof buttonAnswer === 'function') { buttonAnswer(); return; } } catch (e) {}
+try { const b = document.getElementById('ansbut') || document.getElementById('showAnswer'); if (b) { b.click(); return; } } catch (e) {}
+try { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true })); } catch (e) {}
+})();
+            }
+          }, 280);
+        };
+
+        typeInput.addEventListener('input', () => {
+          hintedIndices = hintedIndices.filter(idx => idx < typeInput.value.length);
+          render();
+        });
+
+        typeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            clearTimeout(typeInput._flipTimer);
+            syncAlignedValue();
+          }
+        }, true);
+
+        typeInput.addEventListener('focus', render);
+
+        typeInput.addEventListener('blur', () => {
+          syncAlignedValue();
+          hintDisplay.querySelector('.active-cursor')?.classList.remove('active-cursor');
+        });
+
+        typeInput.addEventListener('compositionend', () => {
+          const cleanStr = s => s.replace(/[,.\/\-()!?"':;~\[\]{}<>|\\\s]/g, '').toLowerCase();
+          if (cleanStr(typeInput.value || '') === cleanStr(correctAnswer)) {
+            syncAlignedValue();
+            render();
+            triggerAutoFlip();
+          }
+        });
+
+        this.el.hintButton?.addEventListener('click', (e) => {
+          e.preventDefault();
+          const typed = typeInput.value || '';
+          // Tìm ký tự chữ cái tiếp theo chưa gõ đúng
+          let rawIdx = 0;
+          let nextCharToFill = null;
+          for (let i = 0; i < correctAnswer.length; i++) {
+            const target = correctAnswer[i];
+            const isPunc = visiblePunc.includes(target);
+            if (isPunc) {
+              if (rawIdx < typed.length && typed[rawIdx] === target) rawIdx++;
+              continue;
+            }
+            if (target === ' ') {
+              if (rawIdx < typed.length && typed[rawIdx] === ' ') rawIdx++;
+              else {
+                nextCharToFill = ' ';
+                break;
+              }
+              continue;
+            }
+            const inputChar = typed[rawIdx];
+            if (inputChar === undefined || inputChar.toLowerCase() !== target.toLowerCase()) {
+              nextCharToFill = target;
+              if (!hintedIndices.includes(i)) hintedIndices.push(i);
+              break;
+            }
+            rawIdx++;
+          }
+
+          if (nextCharToFill !== null) {
+            typeInput.value = typed.substring(0, rawIdx) + nextCharToFill;
+            render();
+            typeInput.focus();
+          }
+        });
+
+        typeInput.focus();
+        render();
+      };
+
+      const existingInput = document.querySelector('input#typeans');
+      if (existingInput) { bindTyping(existingInput); return; }
+
+      /* Anki chèn ô {{type:word}} bất đồng bộ trên một số nền tảng.
+         Dùng MutationObserver thay vì setTimeout polling để phản ứng
+         ngay khi input xuất hiện, tự ngắt quan sát khi xong. */
+      const observer = new MutationObserver(() => {
+        const input = document.querySelector('input#typeans');
+        if (input) {
+          observer.disconnect();
+          bindTyping(input);
+        }
+      });
+      observer.observe(typeWrapper || document.body, { childList: true, subtree: true });
+    }
+  }
+
+  window.CardApp = new AnkiCardManager();
+})();
+</script>

@@ -184,7 +184,9 @@ Community consensus from r/Anki, r/medicalschoolanki and the Anki forums (2026-1
 5. **Fight pattern matching** (answering from the first words, not from understanding): the sentence must make
    sense on its own; for key facts add a second wording or a reversed Basic card; suggest a shuffled/random cloze
    note type for pairs that get confused.
-6. **Vocabulary:** prefer a two-sided word ↔ meaning note type; use cloze for example sentences, not definitions.
+6. **Vocabulary (foreign words): don't use cloze.** Use the note type *(Anki) Template học từ vựng của Admin Phúc
+   [2026]*: fields, how to fill them and how to create it are in `references/note-types/vocab-2026/README.md`.
+   Cloze only for grammar patterns or example sentences.
 7. **No 15-blank notes.** Long passages → several notes, or a one-by-one cloze note type.
 8. **Medicine / exams:** only facts from the user's source (lecture, Q-bank explanation, guideline); prioritise
    high-yield and missed-question facts; order clozes in clinical sequence (c1 first step → cn definitive test or
