@@ -91,6 +91,8 @@ paragraph/section, not only the one-line quote) goes to `BigPicture` verbatim, w
 - **1–3 cloze numbers per card, never 4** (lists that share one number are fine).
 - Suggested marks: `<b>` entity, `<u>` aspect/link (shown), `<i>` value. Tag rows `tier::core` / `tier::plus` so
   `core` can be studied first (`ankivnCreateFilteredDeck` with `tag:tier::core`).
+- **Passage sweep:** after writing a passage's cards, re-read the passage sentence by sentence; every testable
+  sentence must be on a card (or under `## Cut` with a reason), and two-way facts get both directions.
 - Each note goes to its section's subdeck (`deckName` per note in `ankivnAddNotes`; missing decks are created).
 - Show the user 3 drafts, add with `ankivnAddNotes` (`dryRun` first), put the source in `Link`, then run
   `ankivnLintNotes` on what was added.

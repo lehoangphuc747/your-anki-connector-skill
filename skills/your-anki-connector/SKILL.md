@@ -293,6 +293,15 @@ Community consensus from r/Anki, r/medicalschoolanki and the Anki forums (2026-1
         bệnh nhân nằm, kê cao chân, cho thở oxy, truyền dịch nếu tụt huyết áp. Kháng histamin và
         corticoid chỉ là thuốc hỗ trợ, không thay thế adrenaline.
 
+12. **Ask the passage exhaustively.** Every testable fact of the source passage gets a card, and a fact that
+    works both ways is asked both ways (usually two cloze numbers on one note):
+    `{{c1::<b>Adrenaline</b>::thuốc nào?}} là thuốc <u>đầu tay</u> trong {{c2::<i>sốc phản vệ</i>::tình trạng nào?}}`
+    (c1 asks the drug, c2 the condition). Then sweep the rest of the passage — route and site, dose, when to
+    repeat, first step, position, fluids, role of the adjuncts — one card each, all sharing the passage as
+    `BigPicture`, each bolding its own part. Before moving to the next passage, re-read it and tick every
+    sentence: a testable sentence with no card is a gap. (Cutting a fact is still allowed, with a reason,
+    per `references/card-pipeline.md` step 2 — "exhaustive" means no fact is skipped silently.)
+
 11. **Multiple choice A/B/C/D:** use `(TheFreeKorean) TEMPLATE TOPIK TEST 💯` (any subject, not only TOPIK);
     fields, quality rules and how to create it: `references/note-types/mcq-abcd/README.md`.
 
