@@ -226,6 +226,21 @@ Vietnamese author learning Korean; adapt, never copy that context:
   asks to translate the template.
 - **Tags/ids:** build `tag_1…tag_4` and `id` from the user's own source (book, unit, lesson, topic), not from TOPIK.
 
+## Review before adding (always)
+
+Nothing goes into Anki until the user has seen **every** note and said yes. Not 3 samples: all of them.
+
+1. **Show the full set** grouped by subdeck, each note with every field filled (Text/word, Back, BigPicture,
+   tags, deck). Up to ~30 notes: a table in the chat. More: write `<folder>/cards-review.md` (or `.html`), one
+   section per subdeck, numbered notes, and give the user the path; ask them to read it all.
+2. **Let the user change anything**: rewrite, merge, split, drop, move to another deck, change tags or tier.
+   Apply their edits to the draft, show the changed notes again, repeat until they approve.
+3. **Then** `ankivnAddNotes(..., dryRun: true)` and report what would be added / skipped as duplicates.
+4. **Only after an explicit yes**: add for real, then `ankivnLintNotes` on the new notes and report.
+
+Editing notes already in Anki follows the same loop: show before → after for every note, then
+`ankivnUpdateNotes` with `dryRun` first.
+
 ## Writing cloze cards (when the agent creates or rewrites notes)
 
 **Making cards from material (lecture, PDF, chapter, word list)?** Follow `references/card-pipeline.md` first:
@@ -308,7 +323,7 @@ Community consensus from r/Anki, r/medicalschoolanki and the Anki forums (2026-1
 Good: `First-line treatment of anaphylaxis is {{c1::adrenaline (epinephrine)}}, given {{c2::IM, outer thigh}},
 adult dose {{c3::0.5 mg::dose}}.` Extra: repeat after 5–15 min if no response.
 
-Before adding, show 2–3 drafted notes to the user; add with `ankivnAddNotes` (`dryRun: true` first).
+Before adding, follow *Review before adding*: the user sees and edits every note first.
 
 ## Designing card templates
 
