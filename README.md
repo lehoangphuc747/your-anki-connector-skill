@@ -17,6 +17,30 @@ It talks to the Anki add-on **Your Anki Connector** (an AnkiConnect fork, `127.0
    ```
 
    Add `-g` to install it for every project, `-a claude-code` (or `codex`, `cursor`, `opencode`…) to pick one agent.
+   All at once:
+
+   ```bash
+   npx skills add lehoangphuc747/your-anki-connector-skill -y \
+     -a antigravity -a pi -a claude-code -a codex -a hermes-agent -a opencode \
+     -a kimi-code-cli -a grok -a qwen-code -a zcode
+   ```
+
+   | Agent | `-a` | Project folder | With `-g` |
+   |---|---|---|---|
+   | Antigravity | `antigravity` | `.agents/skills/` | `~/.gemini/config/skills/` |
+   | Pi / Oh My Pi | `pi` | `.agents/skills/` | `~/.agents/skills/` |
+   | Claude Code | `claude-code` | `.claude/skills/` | `~/.claude/skills/` |
+   | Codex | `codex` | `.agents/skills/` | `~/.agents/skills/` |
+   | Hermes Agent | `hermes-agent` | `.hermes/skills/` | `~/.hermes/skills/` |
+   | OpenCode | `opencode` | `.agents/skills/` | `~/.config/opencode/skills/` |
+   | Kimi Code | `kimi-code-cli` | `.agents/skills/` | `~/.agents/skills/` |
+   | Grok Build | `grok` | `.grok/skills/` | `~/.grok/skills/` |
+   | Qwen Code | `qwen-code` | `.qwen/skills/` | `~/.qwen/skills/` |
+   | ZCode | `zcode` | `.zcode/skills/` | `~/.zcode/skills/` |
+
+   **Agents without skill support** (DeepSeek harness, mini-SWE-agent): install into `.agents/skills/` with
+   `-a codex`, then add one line to the project's `AGENTS.md` or the agent's system prompt:
+   *"Before working with Anki, read `.agents/skills/your-anki-connector/SKILL.md` and follow it."*
 3. Optional: the add-on also ships an MCP server; `SKILL.md` shows how to register it in each agent.
 
 Then ask your agent things like *"how many reviews do I have today?"*, *"add the tag `verb` to every note in deck
