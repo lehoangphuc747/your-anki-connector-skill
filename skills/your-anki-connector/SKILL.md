@@ -22,6 +22,22 @@ description: Talk to the user's running Anki through the "Your Anki Connector" a
    Arch: `sudo pacman -S python`). Installing software changes the machine: tell the user the command and get a
    yes first.
 
+4. **Assess and tidy the project folder** (the folder the user opened). At the start of a session run
+   `python3 scripts/project_audit.py <project>` — it only reads, and writes `.project-plan.json`. Tell the user in a
+   few lines what it found (AGENTS.md / git / .gitignore missing, loose files, big files, duplicate files, junk).
+   It proposes this layout for a study project (a code project keeps its own structure; only junk is proposed):
+
+       material/   sources (pdf, slides, docs)     material/audio-video/  recordings
+       cards/      inventory.md, plan.md, cards*.json, review pages, csv
+       media/      images and audio for cards      exports/  .apkg / .colpkg
+       docs/       notes                           .trash/   junk (never deleted)
+
+   **Moving files needs the user's yes:** show the proposed moves, let them edit the plan or list files under
+   `"keep"`, then `--apply .project-plan.json` (uses `git mv` for tracked files), commit
+   (`chore: tidy project folder`), and mention `--undo`. Nothing is ever deleted; duplicates are only reported.
+   Keep new work in this layout from then on (card files in `cards/`, exports in `exports/`), and record the
+   layout in AGENTS.md. Add `.trash/`, `.project-plan.json`, `.project-moves.json` and big exports to `.gitignore`.
+
 **Full reference:** `references/actions.md` lists all 104 `ankivn*` actions with every parameter, default and return
 shape. Read it before calling an action you have not used yet, instead of guessing parameters.
 
