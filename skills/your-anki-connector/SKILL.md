@@ -168,6 +168,33 @@ Write ✎ (ask first):
 | `ankivnRestart()` | restart Anki (no sync on the way) |
 
 
+## Writing cloze cards (when the agent creates or rewrites notes)
+
+Community consensus from r/Anki, r/medicalschoolanki and the Anki forums (2026-11). Check each new cloze against it:
+
+1. **One correct answer per blank.** "X is caused by drugs such as {{c1::…}}" or "one risk factor is {{c1::…}}" has
+   many right answers and becomes a leech. Narrow it ("the **most common** drug class…") or add a hint
+   `{{c1::anticholinergics::drug class}}`.
+2. **Atomic.** A blank is ≤ ~6 words or one number; one fact per blank; split combined facts into more blanks or notes.
+   Hide 1–2 keywords per card (3 at most) so enough context stays visible.
+3. **Lists:** don't put every item on `c1`. Split into groups (`c1` red, orange · `c2` yellow, green …) or by meaning
+   (warm / cool colours). If the list is one chunk to recall together, cloze it whole with a hint
+   `{{c1::green, blue, indigo, violet::4 colours}}`. Give each item a qualifier so each blank has its own cue.
+4. **Hints** `::hint` whenever the sentence is ambiguous (`{{c1::Georgia::US state}}`).
+5. **Fight pattern matching** (answering from the first words, not from understanding): the sentence must make
+   sense on its own; for key facts add a second wording or a reversed Basic card; suggest a shuffled/random cloze
+   note type for pairs that get confused.
+6. **Vocabulary:** prefer a two-sided word ↔ meaning note type; use cloze for example sentences, not definitions.
+7. **No 15-blank notes.** Long passages → several notes, or a one-by-one cloze note type.
+8. **Medicine / exams:** only facts from the user's source (lecture, Q-bank explanation, guideline); prioritise
+   high-yield and missed-question facts; order clozes in clinical sequence (c1 first step → cn definitive test or
+   treatment); keep side details in **Extra**, unclozed; never invent doses or thresholds.
+
+Good: `First-line treatment of anaphylaxis is {{c1::adrenaline (epinephrine)}}, given {{c2::IM, outer thigh}},
+adult dose {{c3::0.5 mg::dose}}.` Extra: repeat after 5–15 min if no response.
+
+Before adding, show 2–3 drafted notes to the user; add with `ankivnAddNotes` (`dryRun: true` first).
+
 ## Designing card templates
 
 When the user asks to design or restyle cards and names no style, default to the Apple-like style in
