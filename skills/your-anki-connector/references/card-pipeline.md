@@ -75,9 +75,9 @@ Adrenaline | first-line drug in | anaphylaxis | Slide 4 | core (objective 2)
 ## Step 3 — cards
 
 **Write each sentence fresh** from the plan row: the fewest words that are fully precise, full names, no wording
-copied from the slide. The verbatim source passage goes to `BigPicture` as context and evidence; the face belongs to the writer.
-Put the inventory's source passage (the whole paragraph/section, not only the one-line quote) into
-`BigPicture`, bolding the part the card tests.  (cloze rules 1–11, note types, BigPicture). Extra rules from this method:
+copied from the slide; the face belongs to the writer. The source passage from the inventory (the whole
+paragraph/section, not only the one-line quote) goes to `BigPicture` verbatim, with the part this card tests in
+`<b>`. Then apply SKILL.md's card rules (cloze rules 1–11, note types). Extra rules from this method:
 
 - **Cloze the subject too** (about 9 cards in 10), so the card is asked both ways. Leaving it visible needs a
   reason: name two other terms that would answer the reverse question; if you cannot, cloze it.
