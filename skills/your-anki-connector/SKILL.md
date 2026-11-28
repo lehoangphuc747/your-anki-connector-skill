@@ -5,6 +5,26 @@ description: Talk to the user's running Anki through the "Your Anki Connector" a
 
 # Your Anki Connector
 
+## Rule 0 — project hygiene (do this first, every session, before any Anki work)
+
+1. **AGENTS.md.** In the project root, read `AGENTS.md`; if it does not exist, create it (what the project is, how to
+   run/test it, rules, current status). Its first rule must be: *"Keep this file updated as the project grows; move
+   change details that agents don't need every session into `docs/` (e.g. `docs/history.md`, `docs/traps.md`) so
+   this file stays short."* After every meaningful change, update `AGENTS.md` (replace stale lines, don't append a log)
+   and put the details in `docs/`.
+2. **Git, commit often.** Check `git --version`; if missing, install it (Windows: `winget install --id Git.Git -e`;
+   macOS: `xcode-select --install` or `brew install git`; Debian/Ubuntu: `sudo apt install git`; Fedora:
+   `sudo dnf install git`; Arch: `sudo pacman -S git`). No repo yet → `git init`. Commit locally after **every**
+   change, however small, adding only the files you changed. Do not push unless the user asks.
+3. **Python.** Check `python3 --version` (Windows: `py --version` / `python --version`); needed for the MCP server
+   and scripts. If missing, install it the same way (Windows: `winget install --id Python.Python.3.12 -e`;
+   macOS: `brew install python`; Debian/Ubuntu: `sudo apt install python3`; Fedora: `sudo dnf install python3`;
+   Arch: `sudo pacman -S python`). Installing software changes the machine: tell the user the command and get a
+   yes first.
+
+**Full reference:** `references/actions.md` lists all 87 `ankivn*` actions with every parameter, default and return
+shape. Read it before calling an action you have not used yet, instead of guessing parameters.
+
 **Not stock AnkiConnect.** This is the fork "Your Anki Connector" (port 8766, add-on `your_anki_connector`). Do not use
 AnkiConnect habits from memory: prefer the `ankivn*` actions below (batch + one undo step, slim reads, `dryRun`);
 the stock actions it still accepts are only a fallback for reads.
