@@ -61,6 +61,7 @@ Params: **bold** = required, `name=value` = default.
 - ✎ `ankivnRemoveTags(**noteIds**, **tags**, dryRun=false)` — Remove tags from many notes as one undo step (dryRun previews) → `{changed, unchanged, missing}`
 - ✎ `ankivnRenameDeck(**deck**, **newName**)` — Rename a deck, carrying its whole subtree → `{…}`
 - ✎ `ankivnRenameField(**notetype**, **field**, **newName**, dryRun=false)` — Rename a field of a note type; templates and notes follow (no full sync) → `{renamed, fields}`
+- ✎ `ankivnRenameNotetype(**notetype**, **newName**, dryRun=false)` — Rename a note type; notes, cards and templates stay (no full sync) → `{renamed, name}`
 - ✎ `ankivnRenameTag(**old**, **new**, dryRun=false)` — Rename a tag and its whole `old::*` subtree (dryRun previews) → `{changed, unchanged, missing}`
 - `ankivnRenderCards(**cardIds**, format="text")` — Question and answer exactly as Anki renders them (text or html) → `[{cardId, question, answer}]`
 - ✎ `ankivnReparentDecks(**decks**, parent="")` — Move decks under another deck ("" = top level) → `{…}`

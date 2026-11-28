@@ -22,7 +22,7 @@ description: Talk to the user's running Anki through the "Your Anki Connector" a
    Arch: `sudo pacman -S python`). Installing software changes the machine: tell the user the command and get a
    yes first.
 
-**Full reference:** `references/actions.md` lists all 87 `ankivn*` actions with every parameter, default and return
+**Full reference:** `references/actions.md` lists all 88 `ankivn*` actions with every parameter, default and return
 shape. Read it before calling an action you have not used yet, instead of guessing parameters.
 
 **Not stock AnkiConnect.** This is the fork "Your Anki Connector" (port 8766, add-on `your_anki_connector`). Do not use
@@ -145,6 +145,7 @@ Write ✎ (ask first):
 | `ankivnNotetypeInfo(notetype)` | fields, templates, CSS, note count of a note type |
 | `ankivnAddField(notetype, field, dryRun, allowFullSync)` | add a field; schema change, next AnkiWeb sync is a full upload, so ask the user and pass `allowFullSync=true` |
 | `ankivnRenameField(notetype, field, newName, dryRun)` | rename a field (templates follow, no full sync) |
+| `ankivnRenameNotetype(notetype, newName, dryRun)` | rename a note type (no full sync) |
 | `ankivnChangeNotetype(noteIds, notetype, dryRun, allowFullSync)` | switch notes of one note type to another, fields mapped by name; same full-sync rule |
 | `ankivnExport(fileName, kind, deck/noteIds)` | write `.apkg` or notes CSV into `<profile>/ankivn_exports/` only |
 | `ankivnImportPackage(fileName)` | import an `.apkg` from that folder; makes a backup first, **not undoable** |
@@ -169,6 +170,22 @@ Write ✎ (ask first):
 | `ankivnSync()` | sync with AnkiWeb (real) |
 | `ankivnRestart()` | restart Anki (no sync on the way) |
 
+
+## Any language, any subject
+
+Everything below applies to every target language (English is the most common, also Korean, Japanese, Chinese,
+French…) and every subject (medicine, law, history, programming…). The bundled note types and examples come from a
+Vietnamese author learning Korean; adapt, never copy that context:
+
+- **Learner's language** = the language the user writes to you in. Meanings, explanations, `Back`, `BigPicture`,
+  `explain`, `Đề` and parts of speech go in that language; the studied word/sentence stays in the target language.
+- **Target-language specifics:** IPA in `transliteration` for English/French (`/ˈbɑːr.ɡɪn/`), romanisation for
+  Korean/Japanese/Chinese (pinyin with tones), gender/article for German/French (`der Tisch`), irregular forms for
+  verbs (`go – went – gone`), measure words for Chinese, kanji + kana for Japanese.
+- **Examples:** one natural sentence at the learner's level, from the user's source when there is one.
+- **Labels inside templates** (e.g. `Explanation / Giải thích`) are only display text; leave them unless the user
+  asks to translate the template.
+- **Tags/ids:** build `tag_1…tag_4` and `id` from the user's own source (book, unit, lesson, topic), not from TOPIK.
 
 ## Writing cloze cards (when the agent creates or rewrites notes)
 
