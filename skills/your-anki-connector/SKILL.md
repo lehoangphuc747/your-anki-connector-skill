@@ -36,6 +36,8 @@ It is the backend of the browser extension "Your Anki on Chrome", but any progra
 
 1. Anki desktop → **Tools › Add-ons › Get Add-ons…** → code **`345934930`** → restart Anki
    (page: https://ankiweb.net/shared/info/345934930).
+   Offline / newest build: the skill repo ships `addon/your-anki-connector.ankiaddon` → **Tools › Add-ons ›
+   Install from file…**, restart Anki. Use one or the other, never both (they fight over port 8766).
 2. Optional: register the MCP server (last section) so the actions show up as tools.
 
 If `127.0.0.1:8766` refuses the connection, Anki is closed or the add-on is missing: tell the user the two steps
