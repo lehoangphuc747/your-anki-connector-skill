@@ -5,7 +5,15 @@
 Level Builder), trimmed to the columns a card needs: keywords, colours, effects, best for / do not use for, light and
 dark support, accessibility risk, CSS keywords, design variables, implementation checklist. 51 styles.
 
-## Ask the user first
+## Ask the user first — show them
+
+Build the style gallery and give the user the path (or open it):
+`python3 scripts/style_gallery.py [<folder>/cards.json] -o <folder>/style-gallery.html`. It draws one card (the
+user's first draft note if `cards.json` is given, else a sample) in each of the 13 shortlist styles below, with
+light/dark and front/back switches. The user presses **Choose** and sends back a line like
+`style: e-ink-paper · light`. Then read that style's row in `styles.csv` and design from it.
+
+Without a browser (or as a quicker first step):
 
 Before writing any template or CSS, ask which style they want. Offer **3–5** that fit what they study, from the
 shortlist below, each as *name — one line — good for*. Also ask, in the same message: light, dark or both (Anki's

@@ -333,7 +333,9 @@ Before adding, follow *Review before adding*: the user sees and edits every note
 
 ## Designing card templates
 
-**Ask the user which style first.** Offer 3–5 styles that fit what they study from
+**Ask the user which style first, and show them:** build `scripts/style_gallery.py` (one card drawn in 13
+flashcard styles, light/dark, front/back; the user presses Choose and sends `style: <id> · light|dark`). Or offer
+3–5 styles that fit what they study from
 `references/card-styles/README.md` (51 styles from UI/UX Pro Max, MIT, with a flashcard shortlist), plus light/dark
 and phone font size. No preference → the Apple-like style in `references/design-apple/` (read `USAGE.md`, then
 `DESIGN.md`; Apache-2.0, see `NOTICE.md`). Then adapt the chosen style to Anki:

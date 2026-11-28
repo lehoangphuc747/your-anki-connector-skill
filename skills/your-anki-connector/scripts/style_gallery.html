@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card styles</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--accent:#0071e3}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#98989d;--line:#38383a;--accent:#2997ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+header h1{font-size:17px;margin:0 auto 0 0}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true],button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:flex;gap:4px}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.hint{color:var(--mute);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.item.chosen{outline:3px solid var(--accent)}
+.item h2{font-size:15px;margin:0}
+.item p{margin:0;color:var(--mute);font-size:13px}
+.item code{font-size:12px;color:var(--mute)}
+iframe{width:100%;height:330px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pick{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px;display:none;gap:10px;align-items:center;flex-wrap:wrap}
+.pick.on{display:flex}
+.pick output{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--bg);padding:6px 10px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Card styles</h1>
+  <div class="seg" role="group" id="mode"></div>
+  <div class="seg" role="group" id="side"></div>
+</header>
+<main>
+  <p class="hint" id="help"></p>
+  <div class="grid" id="grid"></div>
+</main>
+<div class="pick" id="pick" role="status" aria-live="polite">
+  <span id="pickLabel"></span><output id="pickText"></output><button id="copy" class="primary" type="button"></button>
+</div>
+<script id="data" type="application/json">/*__DATA__*/null</script>
+<script>
+(function () {
+  'use strict';
+  var T = {
+    en: {title: 'Card styles', help: 'The same card in each style. Switch light/dark and front/back, then press Choose on the one you like and send the line below to your AI agent.',
+         light: 'Light', dark: 'Dark', front: 'Front', back: 'Back', choose: 'Choose', copy: 'Copy', copied: 'Copied', tell: 'Tell your agent:', good: 'Good for'},
+    vi: {title: 'Chọn style thẻ', help: 'Cùng một thẻ vẽ theo từng style. Đổi sáng/tối, mặt trước/sau, rồi bấm Chọn ở style bạn thích và gửi dòng bên dưới cho AI agent.',
+         light: 'Sáng', dark: 'Tối', front: 'Mặt trước', back: 'Mặt sau', choose: 'Chọn', copy: 'Chép', copied: 'Đã chép', tell: 'Gửi agent:', good: 'Hợp với'}
+  };
+  var L = T[(navigator.language || 'en').slice(0, 2) === 'vi' ? 'vi' : 'en'];
+  var data = JSON.parse(document.getElementById('data').textContent || 'null') || {};
+  var card = data.card || {
+    front: 'Thuốc đầu tay trong sốc phản vệ là gì?',
+    answer: 'Adrenaline tiêm bắp',
+    back: 'Người lớn 0,5 mg (1 mg/mL), nhắc lại sau 5–15 phút nếu chưa đáp ứng.',
+    big: 'Khi nghi ngờ phản vệ, ngừng ngay tác nhân và gọi hỗ trợ. <b>Tiêm bắp adrenaline ngay lập tức ở mặt trước ngoài đùi</b>, người lớn 0,5 mg. Đặt bệnh nhân nằm, kê cao chân, cho thở oxy, truyền dịch nếu tụt huyết áp.',
+    source: 'Bài giảng Cấp cứu, slide 12'
+  };
+  var SYS = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+  var SERIF = 'Georgia,"Iowan Old Style","Times New Roman",serif';
+  // one entry per shortlist style: light and dark variables + a few rules; ids match styles.csv
+  var STYLES = [
+    {id: 'apple-native-experience', name: 'Apple', good: 'every subject (default)',
+     l: {bg: '#f5f5f7', card: '#fff', ink: '#1d1d1f', mute: '#6e6e73', acc: '#0071e3', line: '#d2d2d7'}, d: {bg: '#000', card: '#1c1c1e', ink: '#f5f5f7', mute: '#98989d', acc: '#2997ff', line: '#38383a'},
+     css: '.c{border-radius:18px;box-shadow:0 2px 12px rgba(0,0,0,.08)}.a{color:var(--acc)}'},
+    {id: 'minimalism-and-swiss-style', name: 'Minimalism & Swiss', good: 'dense facts, medicine, law',
+     l: {bg: '#fff', card: '#fff', ink: '#111', mute: '#666', acc: '#e30613', line: '#111'}, d: {bg: '#0b0b0b', card: '#0b0b0b', ink: '#f2f2f2', mute: '#9a9a9a', acc: '#ff3b30', line: '#f2f2f2'},
+     css: '.c{border-radius:0;border:0;border-top:4px solid var(--ink);padding-left:0;padding-right:0}.q{font-weight:700;letter-spacing:-.01em}.lab{font-weight:700;color:var(--ink)}.a{color:var(--acc)}'},
+    {id: 'e-ink-paper', name: 'E-Ink / Paper', good: 'long passages, history, literature', font: SERIF,
+     l: {bg: '#f4efe3', card: '#fbf7ee', ink: '#2b2620', mute: '#6f665a', acc: '#7a3e12', line: '#d9cfbd'}, d: {bg: '#1d1b17', card: '#24211c', ink: '#e8e1d3', mute: '#a89f8f', acc: '#d9a066', line: '#3a352d'},
+     css: '.c{border-radius:4px;box-shadow:none}.a{font-style:italic;color:var(--acc)}'},
+    {id: 'editorial-grid-magazine', name: 'Editorial / Magazine', good: 'reading cards, example sentences',
+     l: {bg: '#fafafa', card: '#fff', ink: '#141414', mute: '#5f5f5f', acc: '#c2410c', line: '#141414'}, d: {bg: '#121212', card: '#181818', ink: '#f3f3f3', mute: '#a3a3a3', acc: '#fb923c', line: '#e5e5e5'},
+     css: '.q{font-family:' + SERIF + ';font-size:1.45em;line-height:1.25}.sec{border-top:1px solid var(--line)}.lab{letter-spacing:.12em}.a{color:var(--acc);font-family:' + SERIF + '}'},
+    {id: 'flat-design', name: 'Flat Design', good: 'vocabulary, beginners',
+     l: {bg: '#e8f4fd', card: '#fff', ink: '#1e293b', mute: '#64748b', acc: '#2563eb', line: '#e2e8f0'}, d: {bg: '#0f172a', card: '#1e293b', ink: '#f1f5f9', mute: '#94a3b8', acc: '#60a5fa', line: '#334155'},
+     css: '.c{border-radius:10px;box-shadow:none}.a{background:var(--acc);color:#fff;padding:2px 10px;border-radius:6px;display:inline-block}'},
+    {id: 'soft-ui-evolution', name: 'Soft UI', good: 'everyday decks, calm study',
+     l: {bg: '#eef1f6', card: '#f7f9fc', ink: '#1f2937', mute: '#6b7280', acc: '#4f46e5', line: '#e5e7eb'}, d: {bg: '#151821', card: '#1d212c', ink: '#e5e7eb', mute: '#9ca3af', acc: '#a5b4fc', line: '#2a2f3c'},
+     css: '.c{border-radius:22px;border:0;box-shadow:8px 8px 20px rgba(0,0,0,.08),-6px -6px 16px rgba(255,255,255,.7)}.dk .c{box-shadow:6px 6px 16px rgba(0,0,0,.45)}.a{color:var(--acc)}'},
+    {id: 'accessible-and-ethical', name: 'Accessible', good: 'large type, low vision, dyslexia', size: '22px',
+     l: {bg: '#fff', card: '#fff', ink: '#000', mute: '#333', acc: '#0a3d91', line: '#000'}, d: {bg: '#000', card: '#000', ink: '#fff', mute: '#ddd', acc: '#ffd60a', line: '#fff'},
+     css: '.c{border:2px solid var(--line);border-radius:8px}.q{line-height:1.6}.a{text-decoration:underline;text-underline-offset:4px;color:var(--acc)}.lab{color:var(--ink)}'},
+    {id: 'dark-mode-oled', name: 'Dark (OLED)', good: 'night study on phones',
+     l: {bg: '#f2f2f2', card: '#fff', ink: '#111', mute: '#555', acc: '#7c3aed', line: '#ddd'}, d: {bg: '#000', card: '#000', ink: '#f5f5f5', mute: '#8e8e93', acc: '#30d158', line: '#2c2c2e'},
+     css: '.c{border-radius:14px}.a{color:var(--acc)}'},
+    {id: 'nature-distilled', name: 'Nature / Organic', good: 'biology, geography, relaxed decks',
+     l: {bg: '#eef2e6', card: '#fbfcf7', ink: '#26331f', mute: '#5e6b55', acc: '#3f7d3a', line: '#d6dfc8'}, d: {bg: '#141a12', card: '#1b2318', ink: '#e4ecd9', mute: '#9fb093', acc: '#8bc97f', line: '#2c3827'},
+     css: '.c{border-radius:26px 26px 26px 8px}.a{color:var(--acc)}'},
+    {id: 'claymorphism', name: 'Claymorphism', good: 'kids, beginners, gamified',
+     l: {bg: '#fde7f3', card: '#fff7fb', ink: '#3b1d33', mute: '#7a5a6f', acc: '#db2777', line: '#f9cfe4'}, d: {bg: '#24121d', card: '#311a29', ink: '#fbe7f1', mute: '#d1aac0', acc: '#f472b6', line: '#4a2a3d'},
+     css: '.c{border-radius:28px;border:0;box-shadow:inset -6px -6px 12px rgba(0,0,0,.06),0 10px 24px rgba(219,39,119,.18)}.a{color:var(--acc);font-weight:800}'},
+    {id: 'neubrutalism', name: 'Neubrutalism', good: 'bold, fun quizzes',
+     l: {bg: '#fff4c2', card: '#fff', ink: '#000', mute: '#333', acc: '#000', line: '#000'}, d: {bg: '#161616', card: '#232323', ink: '#fff', mute: '#ccc', acc: '#fff', line: '#fff'},
+     css: '.c{border:3px solid var(--line);border-radius:6px;box-shadow:6px 6px 0 var(--line)}.a{background:#ff6b6b;color:#000;padding:0 8px;border:2px solid #000}.q{font-weight:800}'},
+    {id: 'pixel-art', name: 'Pixel Art', good: 'game-like vocab decks', font: 'ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace',
+     l: {bg: '#c8e6ff', card: '#fff', ink: '#1b1b3a', mute: '#4a4a6a', acc: '#d7263d', line: '#1b1b3a'}, d: {bg: '#10102a', card: '#1b1b3a', ink: '#f0f0ff', mute: '#a0a0c8', acc: '#ffcf33', line: '#f0f0ff'},
+     css: '.c{border:4px solid var(--line);border-radius:0;box-shadow:4px 4px 0 var(--line)}.a{color:var(--acc)}.lab{letter-spacing:.06em}'},
+    {id: 'material-you-md3-mobile', name: 'Material 3', good: 'AnkiDroid users',
+     l: {bg: '#f7f2fa', card: '#fffbfe', ink: '#1d1b20', mute: '#49454f', acc: '#6750a4', line: '#e7e0ec'}, d: {bg: '#141218', card: '#211f26', ink: '#e6e0e9', mute: '#cac4d0', acc: '#d0bcff', line: '#36343b'},
+     css: '.c{border-radius:24px;border:0;background:var(--card)}.a{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);padding:2px 10px;border-radius:999px}'}
+  ];
+  var mode = 'l', side = 'front', chosen = null;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function page(st) {
+    var v = st[mode], vars = Object.keys(v).map(function (k) { return '--' + k + ':' + v[k]; }).join(';');
+    var body = side === 'front'
+      ? '<div class="q">' + card.front + '</div>' + (card.blank === false ? '' : '<div class="blank">?</div>')
+      : (card.revealed ? '<div class="q">' + card.revealed + '</div>' : '<div class="q">' + card.front + '</div><div class="a">' + card.answer + '</div>')
+        + (card.back ? '<div class="sec"><div class="lab">Back</div>' + card.back + '</div>' : '')
+        + (card.big ? '<div class="sec"><div class="lab">Big Picture</div><div class="big">' + card.big + '</div></div>' : '')
+        + (card.source ? '<div class="src">' + esc(card.source) + '</div>' : '');
+    return '<!doctype html><meta charset="utf-8"><style>:root{' + vars + '}'
+      + 'body{margin:0;padding:18px;background:var(--bg);color:var(--ink);font:' + (st.size || '18px') + '/1.55 ' + (st.font || SYS) + '}'
+      + '.c{background:var(--card);border:1px solid var(--line);padding:18px 18px 14px}'
+      + '.q{font-size:1.08em}.a{margin-top:12px;font-size:1.15em;font-weight:600}.blank{margin-top:12px;color:var(--mute);font-size:1.15em;letter-spacing:.2em}'
+      + '.sec{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:.86em}.lab{font-size:.72em;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin-bottom:4px}'
+      + '.bl{color:var(--acc);font-weight:700}.big b{color:var(--acc)}.src{margin-top:12px;font-size:.72em;color:var(--mute)}'
+      + st.css + '</style><body class="' + (mode === 'd' ? 'dk' : '') + '"><div class="c">' + body + '</div>';
+  }
+  var grid = document.getElementById('grid');
+  function draw() {
+    grid.replaceChildren();
+    STYLES.forEach(function (st) {
+      var it = document.createElement('section'); it.className = 'item' + (chosen === st.id ? ' chosen' : '');
+      var h = document.createElement('h2'); h.textContent = st.name;
+      var p = document.createElement('p'); p.textContent = L.good + ': ' + st.good;
+      var code = document.createElement('code'); code.textContent = st.id;
+      var fr = document.createElement('iframe'); fr.setAttribute('sandbox', ''); fr.title = st.name; fr.srcdoc = page(st);
+      var row = document.createElement('div'); row.className = 'row';
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = L.choose;
+      b.onclick = function () { chosen = st.id; grid.querySelectorAll('.item').forEach(function (x) { x.classList.toggle('chosen', x === it); }); showPick(st); };
+      row.append(b, code); it.append(h, p, fr, row); grid.appendChild(it);
+    });
+  }
+  function showPick(st) {
+    document.getElementById('pick').classList.add('on');
+    document.getElementById('pickLabel').textContent = L.tell;
+    document.getElementById('pickText').textContent = 'style: ' + st.id + ' · ' + (mode === 'd' ? 'dark' : 'light') + ' (' + st.name + ')';
+  }
+  function seg(id, opts, get, set) {
+    var el = document.getElementById(id); el.replaceChildren();
+    opts.forEach(function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = o[1];
+      b.setAttribute('aria-pressed', String(get() === o[0]));
+      b.onclick = function () { set(o[0]); seg(id, opts, get, set); draw(); var st = STYLES.filter(function (x) { return x.id === chosen; })[0]; if (st) showPick(st); };
+      el.appendChild(b);
+    });
+  }
+  document.title = L.title; document.getElementById('title').textContent = L.title;
+  document.getElementById('help').textContent = L.help;
+  document.getElementById('copy').textContent = L.copy;
+  document.getElementById('copy').onclick = function () {
+    var t = document.getElementById('pickText').textContent, btn = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { btn.textContent = L.copied; setTimeout(function () { btn.textContent = L.copy; }, 1500); }, function () {});
+  };
+  if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) mode = 'd';
+  seg('mode', [['l', L.light], ['d', L.dark]], function () { return mode; }, function (v) { mode = v; });
+  seg('side', [['front', L.front], ['back', L.back]], function () { return side; }, function (v) { side = v; });
+  draw();
+})();
+</script>
+</body>
+</html>
