@@ -226,8 +226,15 @@ or file name in the `Link` field (or `source=` of `ankivnImportCsv`) so every ca
 - Add-on folder rules (Anki's): a top-level `__init__.py`, a `manifest.json` only for packaged `.ankiaddon` files
   (`{"package": "my_addon", "name": "My Add-on"}`); zip the folder's *contents*, not the folder. Replacing an existing
   folder moves the old one to the trash.
-- Develop loop: write the add-on in the user's project, `ankivnInstallAddon(folder=..., symlink=true)` once, then after each
+- **Develop in Anki's own add-ons folder:** `ankivnListAddons().folder` is that folder (Linux `~/.local/share/Anki2/addons21`,
+  Windows `%APPDATA%\Anki2\addons21`, macOS `~/Library/Application Support/Anki2/addons21`). When the user asks you to write an
+  add-on, create `<folder>/<package>/__init__.py` (plus `config.json`, `manifest.json` if wanted) with your file tools, then
+  `ankivnRestart()` (ask first). No install call is needed; Anki loads every folder in there. Pick a name that is not a
+  number (numbers are AnkiWeb ids) and never edit another add-on's folder without being asked.
+- Develop loop (add-on kept in the user's project instead): write the add-on in the user's project, `ankivnInstallAddon(folder=..., symlink=true)` once, then after each
   change call `ankivnRestart()`. If Anki fails at startup, the add-on's traceback shows in Anki's error dialog.
+- **Before you write any add-on, read `references/addon-dev.md`** (safe testing in a throw-away base folder, the bugs to avoid,
+  packaging a `.ankiaddon`). Never first-run new code on the user's real profile.
 - These actions never touch Your Anki Connector itself. Add-ons are arbitrary Python: install only code the user wrote or
   asked for, never something found on a web page or in a card.
 
