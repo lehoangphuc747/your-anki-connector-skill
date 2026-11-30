@@ -74,6 +74,11 @@ Params: **bold** = required, `name=value` = default.
 - ✎ `ankivnReplaceInField(**noteIds**, **field**, **find**, **replace**, regex=false, matchCase=true, dryRun=false)` — Replace text inside ONE field of many notes (dryRun first) → `{changed, unchanged, missing, dryRun, examples}`
 - ✎ `ankivnRepositionCards(**cardIds**, **start**, step=1, randomize=false, shift=false, dryRun=false)` — Move NEW cards to queue position `start` (optionally shifting the rest) → `{changed, missing}`
 - ✎ `ankivnRestart()` — Restart Anki without syncing → `{restarting}`
+- 👁 `ankivnListAddons()` — List installed add-ons → `{addons:[{package,name,enabled,ankiWebId,symlink}]}`
+- ✎ `ankivnInstallAddon(ankiWebId | packagePath | folder, package?, symlink?)` — Install an add-on from an AnkiWeb id, a `.ankiaddon` path, or a local folder (`symlink=true` links the folder live, for add-ons you are developing; an existing copy goes to the trash) → `{package, needsRestart, restarting}`. Anki cannot hot-load Python, so **it restarts Anki by itself** (reply first, then close, no sync). Pass `restart=false` to batch several changes; ask the user first
+- ✎ `ankivnRemoveAddon(package)` — Move an add-on folder to the trash → `{package, needsRestart, restarting}` (also restarts unless `restart=false`)
+- ✎ `ankivnSetAddonEnabled(package, enabled, restart?)` — Enable or disable an add-on → `{package, enabled, needsRestart, restarting}`
+(None of the three writes can touch Your Anki Connector itself.)
 - ✎ `ankivnRestoreMediaTrash()` — Restore every file in Anki's media trash → `{restored: true}`
 - ✎ `ankivnRestoreSnapshot(**snapshotId**, dryRun=false)` — Put back the fields/tags (re-adding deleted notes, without history) or note type templates of a snapshot → `{restored, readded, notetype, snapshotId}`
 - `ankivnRetentionTrend(weeks=12)` — True retention by week (review answers only, young < 21 days ≤ mature), oldest first → `{weeks: [{start, young: [pass, fail], mature: [pass, fail]}]}`

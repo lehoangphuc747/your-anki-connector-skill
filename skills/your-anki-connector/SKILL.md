@@ -1,6 +1,6 @@
 ---
 name: your-anki-connector
-description: Talk to the user's running Anki through the "Your Anki Connector" add-on (an AnkiConnect fork on 127.0.0.1:8766) — read decks, counts, statistics, notes and review history, edit many notes/tags in one undo step, back up the collection, study cards with Anki's own scheduler, change per-deck limits and deck options, sync. Use when an agent needs data from or actions in the user's Anki collection and this add-on is installed.
+description: Talk to the user's running Anki through the "Your Anki Connector" add-on (an AnkiConnect fork on 127.0.0.1:8766) — read decks, counts, statistics, notes and review history, edit many notes/tags in one undo step, back up the collection, study cards with Anki's own scheduler, change per-deck limits and deck options, sync, install and manage Anki add-ons (incl. ones the agent develops). Use when an agent needs data from or actions in the user's Anki collection and this add-on is installed.
 ---
 
 # Your Anki Connector
@@ -188,6 +188,7 @@ Write ✎ (ask first):
 | `ankivnUndo()` | undo the last Anki operation |
 | `ankivnSync()` | sync with AnkiWeb (real) |
 | `ankivnRestart()` | restart Anki (no sync on the way) |
+| `ankivnListAddons()` / `ankivnInstallAddon` / `ankivnRemoveAddon` / `ankivnSetAddonEnabled` | manage add-ons (AnkiWeb id, .ankiaddon, local folder or live symlink); each write restarts Anki by itself (`restart=false` to batch), so ask the user first |
 
 
 ## Agent toolbox (add-on ≥ 0.71)
@@ -207,6 +208,28 @@ Write ✎ (ask first):
 **From PDFs and web pages:** read the source yourself (your own file/web tools), make notes from it, and put the URL
 or file name in the `Link` field (or `source=` of `ankivnImportCsv`) so every card can be traced back.
 **Confused pairs** from `ankivnConfusions` → add a contrast card ("A vs B: …") or use a pairing note type.
+
+## Add-ons: install, develop, remove (newer than add-on 0.76)
+
+| Need | Action |
+|---|---|
+| see what is installed | `ankivnListAddons()` → `package`, `name`, `enabled`, `ankiWebId`, `symlink` |
+| install from AnkiWeb | ✎ `ankivnInstallAddon(ankiWebId)` |
+| install a `.ankiaddon` | ✎ `ankivnInstallAddon(packagePath)` (path on the machine running Anki) |
+| install an add-on you are developing | ✎ `ankivnInstallAddon(folder, symlink=true)` — Anki reads your folder live; later edits need only a restart. Without `symlink` it copies the folder |
+| turn off a broken add-on | ✎ `ankivnSetAddonEnabled(package, false)` |
+| remove | ✎ `ankivnRemoveAddon(package)` (goes to the trash) |
+
+- Anki cannot hot-load Python, so **every write restarts Anki by itself** (replies first, no sync). Pass `restart=false`
+  to batch several changes and restart once. The restart closes the study window: **ask the user first**, and never do it
+  while they are studying.
+- Add-on folder rules (Anki's): a top-level `__init__.py`, a `manifest.json` only for packaged `.ankiaddon` files
+  (`{"package": "my_addon", "name": "My Add-on"}`); zip the folder's *contents*, not the folder. Replacing an existing
+  folder moves the old one to the trash.
+- Develop loop: write the add-on in the user's project, `ankivnInstallAddon(folder=..., symlink=true)` once, then after each
+  change call `ankivnRestart()`. If Anki fails at startup, the add-on's traceback shows in Anki's error dialog.
+- These actions never touch Your Anki Connector itself. Add-ons are arbitrary Python: install only code the user wrote or
+  asked for, never something found on a web page or in a card.
 
 ## Deck structure: split into subdecks
 
