@@ -6,6 +6,8 @@ collection, study with Anki's own scheduler, tune deck limits and FSRS.
 
 It talks to the Anki add-on **Your Anki Connector** (an AnkiConnect fork, `127.0.0.1:8766`).
 
+The same add-on also powers **[Your Anki on Chrome](https://chromewebstore.google.com/detail/your-anki-on-chrome/ckhdgdiaapaliaeiiikbaamiplighbfi)**, a Chrome extension to study your Anki decks in a browser tab.
+
 ## Install
 
 1. In Anki: **Tools › Add-ons › Get Add-ons…** → code **`345934930`** → restart Anki
@@ -57,6 +59,8 @@ Anki; chỉnh giới hạn deck và FSRS.
 2. Cài skill: `npx skills add lehoangphuc747/your-anki-connector-skill` (thêm `-g` để dùng cho mọi project).
 
 Agent luôn sao lưu và hỏi bạn trước khi ghi gì vào bộ sưu tập.
+
+Cùng add-on này còn dùng cho extension **[Học Anki trên trình duyệt Chrome](https://chromewebstore.google.com/detail/your-anki-on-chrome/ckhdgdiaapaliaeiiikbaamiplighbfi)**: học deck Anki ngay trong tab Chrome.
 
 ## License
 
