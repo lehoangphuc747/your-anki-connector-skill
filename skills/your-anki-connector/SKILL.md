@@ -209,6 +209,18 @@ Write ✎ (ask first):
 or file name in the `Link` field (or `source=` of `ankivnImportCsv`) so every card can be traced back.
 **Confused pairs** from `ankivnConfusions` → add a contrast card ("A vs B: …") or use a pairing note type.
 
+**Audio must match the text (never new text + old audio).** Whenever you edit a field that has spoken audio (or add
+audio to notes that may already have some), check every touched note and refresh stale audio:
+1. Spoken text = the source field's plain text (read with `ankivnNotesSlim`), trimmed; same `lang` as before.
+2. Let `ankivnTts` name the file (**never pass `fileName`**): the default name `tts_<hash of lang + text>` changes
+   when the text changes. `ankivnTts(text, lang, dryRun=true)` returns that expected name and writes nothing.
+3. Compare it with the `[sound:…]` in the Audio field: same name → audio is current, skip. Different name (or no
+   audio) → `ankivnTts(text, lang)` for real, then ✎ `ankivnUpdateNotes` to **replace** the old `[sound:…]` (don't
+   append a second one). Audio from elsewhere (recorded, `ankivnStoreMedia`) can't be checked this way: if its source
+   text changed, tell the user it may be stale instead of keeping it silently.
+4. In the same turn as a text edit, do this before reporting done. Old files stay in the media folder; offer
+   `ankivnCheckMedia` → `ankivnTrashMedia` for the unused ones (after the user agrees).
+
 ## Add-ons: install, develop, remove (newer than add-on 0.76)
 
 | Need | Action |
