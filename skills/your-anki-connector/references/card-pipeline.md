@@ -10,7 +10,10 @@ slide heading becomes the subject of every card, a bullet becomes a fused answer
 *about* first; write the sentence afterwards.
 
 Each step writes one file into a working folder next to the material (`<folder>/inventory.md`, `plan.md`,
-`cards.json`), so the work can stop and resume. Small jobs (a paragraph, 10 words) may keep the three steps in
+`cards.json`), so the work can stop and resume.
+
+**The user's own rules first:** before step 3, read `cards/card-rules.md` in the project (create it on the first
+review). It holds what this user corrected before; it overrides the defaults below when they conflict. Small jobs (a paragraph, 10 words) may keep the three steps in
 your head, but still do them in order.
 
 ## Step 0 — course brief (once per course, optional): `course.md`
@@ -19,6 +22,14 @@ From the syllabus, exam info and the user's words: exam dates and format (multip
 what is **off the exam**, the course's own terms, the user's new cards per day. Never a source of facts; it rules
 scope. Language learners: target level (TOPIK 3, IELTS 6.5, JLPT N3), exam skills, textbook series.
 
+- **Past papers, question banks, marking schemes** (ask for them; they beat every other signal): list the topics
+  they ask, how often, and **the shape of the question** (name the drug? pick the mechanism? label the diagram?
+  calculate?). A fact asked in a past paper is `core`; cards are worded to answer the question the exam asks.
+  A marking scheme's keywords are the words the card's answer must use.
+- **Who learns:** age/grade or background (a 10-year-old, first-year nursing, a specialist). It sets the words:
+  for a child or a beginner, everyday words, short sentences, one new term per card, the term explained in `Back`;
+  for an expert, the field's own terms. Plain words are always preferred when they are just as precise.
+
 ## Step 1 — extract: `inventory.md`
 
 - **Every fact**, one line each, with a **verbatim quote**, its **source** (file + page/slide/timestamp) and the
@@ -26,13 +37,16 @@ scope. Language learners: target level (TOPIK 3, IELTS 6.5, JLPT N3), exam skill
   No markup, no card wording yet.
 - **Emphasis signals**, recorded next to the fact, not acted on: stated objectives, "you need to know",
   "this is on the exam", "high yield", "often asked", "make sure you", repeated twice, quizzed in class, a long
-  time on one slide; in Vietnamese "cần nhớ", "hay thi", "chắc chắn hỏi", "quan trọng"; in Korean "꼭 외우세요",
+  time on one slide, **asked in a past paper / question bank** (note which one and how it was asked); in Vietnamese "cần nhớ", "hay thi", "chắc chắn hỏi", "quan trọng"; in Korean "꼭 외우세요",
   "시험에 나와요". For language material: frequency, the unit's target words/grammar, bold words in the book.
 - **Exclusions**, with equal care: "won't ask", "not on the exam", "just for interest", "you don't need to
   know", "không thi", "đọc thêm", a value that will be given in the exam.
 - **Coverage pass (the step that matters most):** read each source back against the inventory until nothing
   is missing; then list the objectives one by one and mark which facts answer each. An objective nothing
   answers is a gap to report, never to fill from memory.
+- **Figures:** list every diagram, table, labelled image, graph or photo that carries testable content (its
+  source page and what it shows). A labelled diagram or a "look at this image" exam question is a card that needs
+  the image, not a sentence about it.
 - End with `## Carried to handover`: anything the user must be told (gaps, unreadable pages, conflicts).
 
 ## Step 2 — organize: `plan.md` (where high yield is decided)
@@ -93,9 +107,16 @@ paragraph/section, not only the one-line quote) goes to `BigPicture` verbatim, w
   `core` can be studied first (`ankivnCreateFilteredDeck` with `tag:tier::core`).
 - **Passage sweep:** after writing a passage's cards, re-read the passage sentence by sentence; every testable
   sentence must be on a card (or under `## Cut` with a reason), and two-way facts get both directions.
+- **Images:** cut each figure from the plan out of the source (PDF page → PNG, e.g. `pdftoppm -png -r 150 -f N -l N`,
+  then crop; a slide → export the slide; never redraw it), save it under `media/` with a clear name
+  (`course-topic-figure.png`), store it with `ankivnStoreMedia` and put `<img src="…">` in the field. Asking the
+  image ("which structure is arrow 3?", "what does this ECG show?") → the image on the front, the answer clozed;
+  labels on the image that give the answer away are covered first (crop or a blank box). An image that only
+  helps understanding goes to `BigPicture`/`Back`. Image Occlusion (Anki's own note type) for a diagram with many
+  labels: one card per label, made by the user in Anki's editor unless they ask you to build the masks.
 - Each note goes to its section's subdeck (`deckName` per note in `ankivnAddNotes`; missing decks are created).
 - **Review loop (SKILL.md *Review before adding*):** `scripts/card_review.py` page: the user edits and saves,
-  `--diff` shows the changes and writes `cards-approved.json`; only then add with `ankivnAddNotes` (`dryRun` first), put the source in `Link`, then run
+  `--diff` shows the changes and writes `cards-approved.json`; **turn the edits into rules** (below); only then add with `ankivnAddNotes` (`dryRun` first), put the source in `Link`, then run
   `ankivnLintNotes` on what was added.
 
 ## Step 4 — audit (someone who wrote none of it; nothing is edited)
@@ -113,3 +134,20 @@ Read the finished deck from four angles and report findings, ranked:
    contrast ("not Y", "unlike") inside the blank, a second property tacked on after the answer.
 
 Report to the user: what was made (`core`/`plus` counts), what was cut and why, gaps, conflicts, audit findings.
+
+## Learn from the user's edits: `cards/card-rules.md`
+
+Every card the user rewrites is a rule you broke. After each `--diff` (and when the user complains about cards
+already in Anki, or `ankivnWeakTopics` / `ankivnConfusions` show cards that keep failing):
+
+1. Look for **patterns**, not single edits: the same kind of change on 2+ cards (shortened answers, a removed
+   hint, a word swapped for a plainer one, a fact moved to `Back`, a deleted card type, a reordered sentence).
+2. Write each as one short rule with a before → after example and the date, e.g.
+   `- Answers ≤ 3 words; the rest goes to Back. (cloze "…" → "…", 2026-12-03)`. Update a rule instead of adding a
+   near-duplicate; delete one the user later contradicts.
+3. Show the user the new/changed rules in a few lines; they can edit the file directly.
+4. Read the file before writing the next batch (any course: rules about the user, not the subject, apply
+   everywhere; tag subject-only rules with the course name).
+
+Cards that keep failing after review are rewritten through the same loop (show before → after, `ankivnUpdateNotes`
+with `dryRun` first), and the reason becomes a rule.

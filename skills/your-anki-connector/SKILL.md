@@ -280,6 +280,9 @@ Vietnamese author learning Korean; adapt, never copy that context:
   Korean/Japanese/Chinese (pinyin with tones), gender/article for German/French (`der Tisch`), irregular forms for
   verbs (`go – went – gone`), measure words for Chinese, kanji + kana for Japanese.
 - **Examples:** one natural sentence at the learner's level, from the user's source when there is one.
+- **Learner's level, any subject:** ask who studies (age/grade, beginner or expert) when it is not clear. A child or
+  beginner gets everyday words and short sentences, one new term per card with its meaning in `Back`; an expert
+  gets the field's terms. Prefer the plainer word whenever it is equally precise.
 - **Labels inside templates** (e.g. `Explanation / Giải thích`) are only display text; leave them unless the user
   asks to translate the template.
 - **Tags/ids:** build `tag_1…tag_4` and `id` from the user's own source (book, unit, lesson, topic), not from TOPIK.
@@ -298,7 +301,8 @@ Nothing goes into Anki until the user has seen **every** note, edited what they 
    Very small sets (≤ 5 notes) may be shown as a table in the chat instead.
 3. When the user says they saved: `python3 scripts/card_review.py --diff cards.json cards-reviewed.json` prints
    every change and writes `cards-approved.json` (kept notes only). Tell the user what changed and how many
-   notes will be added.
+   notes will be added. Turn repeated edits into rules in `cards/card-rules.md` (read before every new batch;
+   `references/card-pipeline.md` *Learn from the user's edits*) and show the user what you added.
 4. `ankivnAddNotes(<cards-approved.json notes>, dryRun: true)` → report added / skipped duplicates.
 5. **Only after an explicit yes**: add for real, then `ankivnLintNotes` on the new notes and report.
 
@@ -308,7 +312,8 @@ Editing notes already in Anki follows the same loop (put `id` in each note, show
 ## Writing cloze cards (when the agent creates or rewrites notes)
 
 **Making cards from material (lecture, PDF, chapter, word list)?** Follow `references/card-pipeline.md` first:
-extract (facts + quotes + emphasis/exclusions) → organize (`ENTITY | ASPECT | VALUE | source | core/plus`, cuts with
+read `cards/card-rules.md` (this user's corrections) → extract (facts + quotes + emphasis/exclusions, past papers,
+figures) → organize (`ENTITY | ASPECT | VALUE | source | core/plus`, cuts with
 reasons — this is where high yield is decided) → cards → audit. The rules below are step 3.
 
 Community consensus from r/Anki, r/medicalschoolanki and the Anki forums (2026-11). Check each new cloze against it:
